@@ -67,6 +67,8 @@ export const STEPS: Step[] = [
     text: "Interactive graphs: drag points and move sliders to watch the ideas change. Each one links back to its lesson with Learn more." },
   { path: "/", target: "search", title: "Search everything",
     text: "Find any lesson, section, rule or graph. Press Ctrl+K on any screen to jump here." },
+  { path: "/", target: "about", title: "About and feedback",
+    text: "See the app's version and links, and send feedback, a suggestion or a bug report straight from here." },
   { path: "/", target: null, title: "You're all set",
     text: "Take the tour again any time with Take a tour on Home." },
 ];

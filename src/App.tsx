@@ -47,7 +47,7 @@ export default function App() {
         ))}
         <span className="spacer" />
         <SearchBar />
-        <button className="nav-link" onClick={() => setAbout(true)}>About / Feedback</button>
+        <button className="nav-link" data-tour="about" onClick={() => setAbout(true)}>About / Feedback</button>
         <AccountButton />
       </header>
       <main className="main">
