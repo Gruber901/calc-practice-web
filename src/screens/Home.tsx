@@ -1,4 +1,5 @@
 // Home (port of app/screens/home.py): level switch, Continue, weak topics, section cards.
+import { startTour } from "../lib/tour";
 import { Link, useNavigate } from "react-router-dom";
 import { type LevelSetting, LEVEL_LABELS, store } from "../lib/content";
 import { weakTopics } from "../lib/quiz";
@@ -26,13 +27,17 @@ export default function Home() {
       <p className="intro">Study derivatives, integrals, trig and series.</p>
       <div className="row" style={{ gap: 8 }}>
         <span className="hint">Level:</span>
+        <span className="row" style={{ gap: 8 }} data-tour="level">
         {(Object.keys(LEVEL_LABELS) as LevelSetting[]).map((k) => (
           <button key={k} className={user.level === k ? "checked" : ""} onClick={() => setLevel(k)}>
             {LEVEL_LABELS[k]}
           </button>
         ))}
+        </span>
+        <span className="grow" />
+        <button onClick={startTour}>Take a tour</button>
       </div>
-      <button className="primary continue" onClick={() => navigate(`/learn/${lessonId}`)}>
+      <button className="primary continue" data-tour="continue" onClick={() => navigate(`/learn/${lessonId}`)}>
         {started ? "Continue" : "Start learning"}: {content.titles.get(lessonId)}
       </button>
       {user.quizHistory.length > 0 && (

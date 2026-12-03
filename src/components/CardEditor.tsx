@@ -15,16 +15,19 @@ export interface CardValues {
 
 type Field = "front" | "answer" | "note";
 
-export default function CardEditor({ card, onSave, onCancel }: {
+export default function CardEditor({ card, initial, showBack = false, onSave, onCancel }: {
   card?: Topic;
+  initial?: CardValues; // a prefilled new card (the app tour's example)
+  showBack?: boolean;
   onSave: (v: CardValues) => void;
   onCancel: () => void;
 }) {
-  const [front, setFront] = useState(card?.name ?? "");
-  const [answer, setAnswer] = useState(typeof card?.latex === "string" ? card.latex : card?.formula ?? "");
-  const [isMath, setIsMath] = useState(!!card?.latex);
-  const [note, setNote] = useState(card?.explanation ?? "");
-  const [back, setBack] = useState(false);
+  const [front, setFront] = useState(card?.name ?? initial?.front ?? "");
+  const [answer, setAnswer] = useState(typeof card?.latex === "string" ? card.latex : card?.formula ?? initial?.answer ?? "");
+  const [isMath, setIsMath] = useState(!!card?.latex || !!initial?.isMath);
+  const [note, setNote] = useState(card?.explanation ?? initial?.note ?? "");
+  const [back, setBack] = useState(showBack);
+  useEffect(() => setBack(showBack), [showBack]);
   const [target, setTarget] = useState<Field>("answer");
   const [showAll, setShowAll] = useState(false);
   const refs = {
@@ -81,17 +84,17 @@ export default function CardEditor({ card, onSave, onCancel }: {
     <div className="backdrop">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
         <h2 id="editor-heading">{card ? "Edit your card" : "New card"}</h2>
-        <label>
+        <label data-tour="editor-write">
           <b>Front</b> <span className="hint">The question, or the name of the rule.</span>
           <input ref={refs.front} type="text" style={{ width: "100%" }} placeholder="e.g. Derivative of sinh x"
             value={front} onChange={(e) => setFront(e.target.value)} onFocus={() => focusField("front")} />
         </label>
-        <label>
+        <label data-tour="editor-write">
           <b>Back: answer</b> <span className="hint">What you want to remember. Shown big.</span>
           <input ref={refs.answer} type="text" style={{ width: "100%" }} placeholder="e.g. cosh x"
             value={answer} onChange={(e) => setAnswer(e.target.value)} onFocus={() => focusField("answer")} />
         </label>
-        <div className="symbols">
+        <div className="symbols" data-tour="editor-write">
           {(showAll ? [] : QUICK).map(symbolButton)}
           <button onClick={() => setShowAll(!showAll)}>{showAll ? "Fewer" : "More…"}</button>
         </div>
@@ -101,7 +104,7 @@ export default function CardEditor({ card, onSave, onCancel }: {
             <div className="symbols">{group.map(symbolButton)}</div>
           </div>
         ))}
-        <label className="row" style={{ gap: 8 }}>
+        <label className="row" style={{ gap: 8 }} data-tour="editor-write">
           <input type="checkbox" checked={isMath} onChange={(e) => setIsMath(e.target.checked)} />
           Show my answer as a math equation
         </label>
@@ -118,9 +121,9 @@ export default function CardEditor({ card, onSave, onCancel }: {
         </label>
         <div className="row">
           <b>Preview</b> <span className="hint grow">Click the card or Flip to see the back.</span>
-          <button onClick={() => setBack(!back)}>Flip</button>
+          <button data-tour="editor-preview" onClick={() => setBack(!back)}>Flip</button>
         </div>
-        <div className="editor-preview">
+        <div className="editor-preview" data-tour="editor-preview">
           <FlipCard
             back={back}
             onFlip={() => setBack(!back)}

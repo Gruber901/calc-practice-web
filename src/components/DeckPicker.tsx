@@ -129,8 +129,8 @@ export default function DeckPicker({ builtin, selected: initial, level, onOk, on
           <span className="grow" />
           <span className="hint">{count} card{count === 1 ? "" : "s"} at your level</span>
         </div>
-        <div className="deck-tree"><ul>{tree.map(renderGroup)}</ul></div>
-        <div className="row">
+        <div className="deck-tree" data-tour="picker-tree"><ul>{tree.map(renderGroup)}</ul></div>
+        <div className="row" data-tour="picker-mine">
           <button onClick={() => setEditing("new")}>+ New card</button>
           <button disabled={!currentCard} onClick={() => setEditing(currentCard!)}>Edit</button>
           <button

@@ -8,8 +8,10 @@ import Quiz from "./screens/Quiz";
 import AccountButton from "./components/Account";
 import LevelDialog from "./components/LevelDialog";
 import AboutDialog from "./components/AboutDialog";
+import Tour from "./components/Tour";
+import { startTour, useTourActive } from "./lib/tour";
 import { retryFeedbackOutbox } from "./lib/feedback";
-import { useUserData } from "./lib/userData";
+import { update, useUserData } from "./lib/userData";
 import { countPage } from "./lib/analytics";
 
 const Graphs = lazy(() => import("./screens/Graphs")); // Plotly is big: load it with the Graphs screen
@@ -28,6 +30,12 @@ export default function App() {
   useEffect(() => countPage(pathname), [pathname]); // one GoatCounter view per screen opened
   useEffect(() => { retryFeedbackOutbox(); }, []); // feedback that couldn't be sent last time
   const [about, setAbout] = useState(false);
+  const touring = useTourActive();
+  // Offer the tour once, right after the first-run level question (as the desktop app does).
+  const [askedLevel, setAskedLevel] = useState(false);
+  useEffect(() => { if (user.level === null) setAskedLevel(true); }, [user.level]);
+  const offerTour = askedLevel && user.level !== null && !user.tourSeen && !touring;
+  useEffect(() => { if (touring && !user.tourSeen) update({ tourSeen: true }); }, [touring, user.tourSeen]);
   return (
     <>
       <header className="nav">
@@ -59,6 +67,19 @@ export default function App() {
       </main>
       {user.level === null && <LevelDialog />}
       {about && <AboutDialog onClose={() => setAbout(false)} />}
+      {offerTour && (
+        <div className="backdrop">
+          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="offer-heading" style={{ width: "min(400px, 100%)" }}>
+            <h2 id="offer-heading">Welcome</h2>
+            <div>Take a quick tour of the app?</div>
+            <div className="buttons">
+              <button onClick={() => update({ tourSeen: true })}>Not now</button>
+              <button className="primary" autoFocus onClick={startTour}>Yes</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {touring && <Tour />}
     </>
   );
 }

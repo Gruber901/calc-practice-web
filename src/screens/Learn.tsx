@@ -1,4 +1,5 @@
 // Learn: outline sidebar + lesson page (port of app/screens/learn.py and lesson_sidebar.py).
+import { tourActive } from "../lib/tour";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ExampleBlock, QuestionBlock } from "../components/LessonBlocks";
@@ -108,9 +109,9 @@ function TopicLink({ id, children }: { id: string; children: React.ReactNode }) 
   return <Link to={topicPath(id)}>{children}</Link>;
 }
 
-function GraphLinks({ prefix, ids, lessonId }: { prefix: string; ids: string[]; lessonId: string }) {
+function GraphLinks({ prefix, ids, lessonId, tour }: { prefix: string; ids: string[]; lessonId: string; tour?: string }) {
   return (
-    <div className="see-it">
+    <div className="see-it" data-tour={tour}>
       {prefix}
       {ids.map((id, i) => (
         <Fragment key={id}>
@@ -130,7 +131,7 @@ function LessonPage({ lessonId }: { lessonId: string }) {
   return (
     <div className="page">
       <h1>{content.titles.get(lessonId) ?? ""}</h1>
-      {graphs.length > 0 && <GraphLinks prefix="See it: " ids={graphs} lessonId={lessonId} />}
+      {graphs.length > 0 && <GraphLinks prefix="See it: " ids={graphs} lessonId={lessonId} tour="see-it" />}
       {lesson.blocks.map((b, i) => {
         switch (b.type) {
           case "text":
@@ -197,7 +198,7 @@ export default function Learn() {
 
   // Remember the lesson for Home's Continue button.
   useEffect(() => {
-    if (lessonId && content.lessonExists(lessonId) && user.lastLesson !== lessonId) update({ lastLesson: lessonId });
+    if (lessonId && content.lessonExists(lessonId) && user.lastLesson !== lessonId && !tourActive()) update({ lastLesson: lessonId });
   }, [lessonId, content, user.lastLesson]);
 
   // Scroll to the topic or heading asked for, else the top.
@@ -215,7 +216,7 @@ export default function Learn() {
 
   return (
     <div className={`learn ${showSidebar ? "show-sidebar" : ""}`}>
-      <nav className="sidebar" aria-label="Lessons">
+      <nav className="sidebar" aria-label="Lessons" data-tour="sidebar">
         <TreeNodes nodes={content.outline} current={lessonId ?? ""} dimmed={false} level={level} onPick={() => setShowSidebar(false)} />
       </nav>
       <div className="content paper" ref={scroller}>

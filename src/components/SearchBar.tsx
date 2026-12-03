@@ -46,7 +46,7 @@ export default function SearchBar() {
   };
 
   return (
-    <div className="search">
+    <div className="search" data-tour="search">
       <input
         ref={input}
         type="text"

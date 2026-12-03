@@ -81,7 +81,7 @@ export default function Quiz() {
       <div className="page">
         <h1>Quiz</h1>
         <div>A mixed review: questions from the lessons plus formula questions from the flashcards. Your score and the answers come at the end.</div>
-        <div className="card-box">
+        <div className="card-box" data-tour="quiz-setup">
           <div className="row">
             <span className="topic-name">Units</span>
             <button className="link" onClick={() => setChecked(new Set(content.units))}>All</button>

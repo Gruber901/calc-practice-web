@@ -137,9 +137,9 @@ export default function Flashcards() {
 
   return (
     <div className="flash">
-      <div className="row" style={{ gap: 8 }}>
+      <div className="row" style={{ gap: 8 }} data-tour="decks">
         {DECKS.map(([label, key]) => (
-          <button key={key} className={activeDeck === key ? "checked" : ""} disabled={!enabled(key)} onClick={() => chooseDeck(key)}>
+          <button key={key} data-tour={key === CUSTOM ? "custom" : undefined} className={activeDeck === key ? "checked" : ""} disabled={!enabled(key)} onClick={() => chooseDeck(key)}>
             {label}
           </button>
         ))}

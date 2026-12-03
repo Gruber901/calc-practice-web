@@ -50,7 +50,7 @@ export default function Graphs() {
 
   const graphs = [...VISIBLE_GRAPHS].sort((a, b) => Number(!levelIncludes(level, a.level)) - Number(!levelIncludes(level, b.level)));
   return (
-    <div className="gallery">
+    <div className="gallery" data-tour="gallery">
       {graphs.map((g) => (
         <Link key={g.id} to={`/graphs/${g.id}`} className="graph-card" title={g.hint}>
           <div className="thumb"><img src={`./thumbnails/${g.id}.png`} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = "hidden")} /></div>
