@@ -1,0 +1,422 @@
+{
+ "approximation/6": {
+  "file": "c0480ce2618a159c.png",
+  "w": 436,
+  "h": 274
+ },
+ "approximation/8": {
+  "file": "052efcd9a580f578.png",
+  "w": 425,
+  "h": 274
+ },
+ "approximation/12": {
+  "file": "ee678d4b2e73d962.png",
+  "w": 436,
+  "h": 274
+ },
+ "approximation/13": {
+  "file": "75d8f63e10551dc0.png",
+  "w": 468,
+  "h": 276
+ },
+ "approximation/18": {
+  "file": "cd481b52fda21dc5.png",
+  "w": 434,
+  "h": 274
+ },
+ "approximation/24": {
+  "file": "4ff7c08593fcb9ef.png",
+  "w": 436,
+  "h": 274
+ },
+ "approximation/33": {
+  "file": "f563a7a7a107c05f.png",
+  "w": 442,
+  "h": 274
+ },
+ "improper-integrals/5": {
+  "file": "323cbe85789b5e19.png",
+  "w": 449,
+  "h": 268
+ },
+ "improper-integrals/6": {
+  "file": "b71e3dd2acd6c853.png",
+  "w": 449,
+  "h": 268
+ },
+ "improper-integrals/7": {
+  "file": "f0b4e53523c95815.png",
+  "w": 449,
+  "h": 268
+ },
+ "improper-integrals/8": {
+  "file": "54e05e1717894e34.png",
+  "w": 494,
+  "h": 268
+ },
+ "improper-integrals/23": {
+  "file": "a637d05d455f4325.png",
+  "w": 376,
+  "h": 268
+ },
+ "improper-integrals/36": {
+  "file": "798ecaae4e33ea89.png",
+  "w": 449,
+  "h": 268
+ },
+ "improper-integrals/37": {
+  "file": "57e22b682499009b.png",
+  "w": 449,
+  "h": 268
+ },
+ "improper-integrals/38": {
+  "file": "0c3a5de405da6ebb.png",
+  "w": 449,
+  "h": 268
+ },
+ "volumes/11": {
+  "file": "9cac5afaf2807b9c.png",
+  "w": 378,
+  "h": 318
+ },
+ "volumes/13": {
+  "file": "f7e41edc48436436.png",
+  "w": 378,
+  "h": 318
+ },
+ "volumes/14": {
+  "file": "27a055c0b5313d4f.png",
+  "w": 400,
+  "h": 318
+ },
+ "volumes/23": {
+  "file": "2a9102afce7eaba6.png",
+  "w": 378,
+  "h": 318
+ },
+ "volumes/24": {
+  "file": "f09715b7cb5fc3ee.png",
+  "w": 378,
+  "h": 318
+ },
+ "volumes/25": {
+  "file": "adcd8b488320122a.png",
+  "w": 358,
+  "h": 318
+ },
+ "volumes/31": {
+  "file": "b9139011d4fb8d11.png",
+  "w": 378,
+  "h": 318
+ },
+ "volumes/39": {
+  "file": "649141f41651958a.png",
+  "w": 390,
+  "h": 318
+ },
+ "arc-length/4": {
+  "file": "82765522ad893977.png",
+  "w": 358,
+  "h": 268
+ },
+ "arc-length/6": {
+  "file": "c03dabb361339e2d.png",
+  "w": 358,
+  "h": 268
+ },
+ "arc-length/12": {
+  "file": "ab4ee333638ba9cf.png",
+  "w": 373,
+  "h": 268
+ },
+ "arc-length/14": {
+  "file": "60b3d3696674071c.png",
+  "w": 370,
+  "h": 269
+ },
+ "arc-length/25": {
+  "file": "86bf28d8e28c9d9c.png",
+  "w": 358,
+  "h": 268
+ },
+ "arc-length/27": {
+  "file": "7053033af15346a5.png",
+  "w": 358,
+  "h": 268
+ },
+ "surface-area/4": {
+  "file": "11060b65837bdb05.png",
+  "w": 378,
+  "h": 318
+ },
+ "surface-area/12": {
+  "file": "9c84c3cb0f8e228f.png",
+  "w": 400,
+  "h": 318
+ },
+ "surface-area/13": {
+  "file": "5428fba44f3ed824.png",
+  "w": 378,
+  "h": 318
+ },
+ "surface-area/15": {
+  "file": "2e5e43602351436f.png",
+  "w": 378,
+  "h": 318
+ },
+ "surface-area/33": {
+  "file": "c61b9a14e4755f43.png",
+  "w": 390,
+  "h": 318
+ },
+ "sequences/12": {
+  "file": "9695b9feb8046649.png",
+  "w": 442,
+  "h": 280
+ },
+ "sequences/14": {
+  "file": "5c2920987b1f3626.png",
+  "w": 442,
+  "h": 278
+ },
+ "sequences/16": {
+  "file": "6a9a3aecd5f49203.png",
+  "w": 462,
+  "h": 304
+ },
+ "sequences/24": {
+  "file": "e667879b7ba27de1.png",
+  "w": 442,
+  "h": 278
+ },
+ "sequences/27": {
+  "file": "951291de804229f6.png",
+  "w": 456,
+  "h": 283
+ },
+ "sequences/36": {
+  "file": "436168a690fcbf0e.png",
+  "w": 428,
+  "h": 282
+ },
+ "sequences/42": {
+  "file": "4e8babda6b0a3948.png",
+  "w": 450,
+  "h": 304
+ },
+ "sequences/45": {
+  "file": "10bb0b03803edec1.png",
+  "w": 442,
+  "h": 310
+ },
+ "sequences/47": {
+  "file": "135a79285499d405.png",
+  "w": 427,
+  "h": 306
+ },
+ "series-basics/6": {
+  "file": "5695852114e1ae5a.png",
+  "w": 440,
+  "h": 337
+ },
+ "series-basics/7": {
+  "file": "c82d0f30a5e18b2d.png",
+  "w": 408,
+  "h": 337
+ },
+ "series-basics/25": {
+  "file": "4f4829d16fcd5e60.png",
+  "w": 440,
+  "h": 337
+ },
+ "series-basics/32": {
+  "file": "9f2da76a612ca95f.png",
+  "w": 408,
+  "h": 337
+ },
+ "series-basics/35": {
+  "file": "bab2f3f04d988707.png",
+  "w": 424,
+  "h": 360
+ },
+ "integral-test/4": {
+  "file": "1457ecfc8129cfc0.png",
+  "w": 442,
+  "h": 302
+ },
+ "integral-test/5": {
+  "file": "7153a9ba70171c4d.png",
+  "w": 442,
+  "h": 302
+ },
+ "integral-test/10": {
+  "file": "95dd6700755c8cb6.png",
+  "w": 474,
+  "h": 274
+ },
+ "alternating-series/4": {
+  "file": "bc9abd3d65761fc1.png",
+  "w": 482,
+  "h": 360
+ },
+ "power-series/6": {
+  "file": "5f28b9e8b6ebb091.png",
+  "w": 450,
+  "h": 318
+ },
+ "power-series/32": {
+  "file": "2ea1f2dd94b396e9.png",
+  "w": 453,
+  "h": 295
+ },
+ "taylor-series/12": {
+  "file": "6545c3af61fcca8a.png",
+  "w": 398,
+  "h": 295
+ },
+ "taylor-series/14": {
+  "file": "a9e88dc58e8f2972.png",
+  "w": 416,
+  "h": 295
+ },
+ "using-taylor/25": {
+  "file": "9511896810736505.png",
+  "w": 414,
+  "h": 323
+ },
+ "trig-foundations/29": {
+  "file": "a98f5b5ae3d864d3.png",
+  "w": 326,
+  "h": 193
+ },
+ "trig-foundations/34": {
+  "file": "ffd735dce3042ff6.png",
+  "w": 210,
+  "h": 127
+ },
+ "trig-foundations/35": {
+  "file": "0d6a630f920ac768.png",
+  "w": 211,
+  "h": 242
+ },
+ "trig-foundations/36": {
+  "file": "f64235c0ded110b3.png",
+  "w": 197,
+  "h": 80
+ },
+ "trig-foundations/38": {
+  "file": "9052b0248e431875.png",
+  "w": 226,
+  "h": 193
+ },
+ "trig-foundations/40": {
+  "file": "a162dbbc6b3157d2.png",
+  "w": 210,
+  "h": 166
+ },
+ "trig-foundations/47": {
+  "file": "9df55938121f7336.png",
+  "w": 534,
+  "h": 278
+ },
+ "trig-foundations/51": {
+  "file": "694ad11f3ebef344.png",
+  "w": 232,
+  "h": 243
+ },
+ "trig-foundations/52": {
+  "file": "b3e0a5e3d3a67d79.png",
+  "w": 220,
+  "h": 159
+ },
+ "trig-foundations/55": {
+  "file": "e91afde150b37546.png",
+  "w": 219,
+  "h": 159
+ },
+ "trig-foundations/56": {
+  "file": "4071f3d65f4200d9.png",
+  "w": 150,
+  "h": 232
+ },
+ "trig-foundations/57": {
+  "file": "cd775901523401e7.png",
+  "w": 148,
+  "h": 204
+ },
+ "trig-unit-circle/5": {
+  "file": "f3855e8a08ebec17.png",
+  "w": 356,
+  "h": 286
+ },
+ "trig-unit-circle/8": {
+  "file": "3c5bd784ddfb54aa.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/9": {
+  "file": "24f133a69dd32ed1.png",
+  "w": 320,
+  "h": 286
+ },
+ "trig-unit-circle/21": {
+  "file": "af5a6664e1c9f504.png",
+  "w": 320,
+  "h": 286
+ },
+ "trig-unit-circle/30": {
+  "file": "788763d7e10e7b36.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/32": {
+  "file": "f7ca127f8e733225.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/38": {
+  "file": "23870dd6e1281c2d.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/39": {
+  "file": "87ff6e8b953be941.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/40": {
+  "file": "a55891f94f8333ac.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/41": {
+  "file": "d418d31517105b29.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-unit-circle/57": {
+  "file": "b08a40367d429d44.png",
+  "w": 474,
+  "h": 207
+ },
+ "trig-identities/11": {
+  "file": "085934e65629c138.png",
+  "w": 360,
+  "h": 286
+ },
+ "trig-identities/15": {
+  "file": "6c357f2cab0a354b.png",
+  "w": 286,
+  "h": 286
+ },
+ "trig-identities/31": {
+  "file": "651cee196faf1568.png",
+  "w": 534,
+  "h": 250
+ },
+ "trig-identities/42": {
+  "file": "f0496285e374dc62.png",
+  "w": 286,
+  "h": 286
+ }
+}

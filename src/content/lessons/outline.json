@@ -1,0 +1,37 @@
+[
+  {"title": "Derivatives", "level": "calc1", "children": [
+    {"title": "Basic Derivatives", "lesson": "basic-derivatives"},
+    {"title": "Derivatives of Trig Functions", "lesson": "derivatives-trig"}]},
+  {"title": "Integrals", "level": "calc1", "children": [
+    {"title": "Regular Functions", "lesson": "regular-integrals"},
+    {"title": "The Fundamental Theorem of Calculus", "lesson": "ftc"},
+    {"title": "Trig Integrals", "lesson": "trig-integrals"},
+    {"title": "Integration Techniques", "level": "calc2", "unit": "Techniques", "children": [
+      {"title": "Integration by Parts", "lesson": "by-parts"},
+      {"title": "Trig Substitution", "lesson": "trig-sub"},
+      {"title": "Partial Fraction Decomposition", "lesson": "partial-fractions"},
+      {"title": "Approximation", "lesson": "approximation"},
+      {"title": "Improper Integrals", "lesson": "improper-integrals"}]},
+    {"title": "Applications", "level": "calc2", "unit": "Applications", "children": [
+      {"title": "Volumes of Revolution", "lesson": "volumes"},
+      {"title": "Arc Length", "lesson": "arc-length"},
+      {"title": "Surface Area", "lesson": "surface-area"}]}]},
+  {"title": "Sequences & Series", "level": "calc2", "unit": "Series", "children": [
+    {"title": "Sequences", "lesson": "sequences"},
+    {"title": "Series Basics", "lesson": "series-basics"},
+    {"title": "Convergence Tests", "unit": "Convergence Tests", "children": [
+      {"title": "Integral Test and p-Series", "lesson": "integral-test"},
+      {"title": "Comparison Tests", "lesson": "comparison-tests"},
+      {"title": "Alternating Series", "lesson": "alternating-series"},
+      {"title": "Ratio and Root Tests", "lesson": "ratio-root-tests"},
+      {"title": "Absolute and Conditional Convergence", "lesson": "absolute-conditional"},
+      {"title": "Which Test Should I Use?", "lesson": "which-test"}]},
+    {"title": "Power & Taylor Series", "children": [
+      {"title": "Power Series", "lesson": "power-series"},
+      {"title": "Taylor and Maclaurin Series", "lesson": "taylor-series"},
+      {"title": "Using Taylor Series", "lesson": "using-taylor"}]}]},
+  {"title": "Trig", "level": "calc1", "children": [
+    {"title": "Foundations", "lesson": "trig-foundations"},
+    {"title": "Unit Circle", "lesson": "trig-unit-circle"},
+    {"title": "Identities", "lesson": "trig-identities"}]}
+]
