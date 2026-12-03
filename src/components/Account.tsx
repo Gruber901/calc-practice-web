@@ -19,11 +19,6 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
       setState("idle");
     } else setState("sent");
   };
-  const google = async () => {
-    setError(null);
-    const { error } = await supabase!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectUrl() } });
-    if (error) setError(error.message);
-  };
 
   return (
     <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -37,7 +32,6 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
           <div>Check <strong>{email}</strong> for a sign-in link. You can close this window.</div>
         ) : (
           <>
-            <button onClick={google}>Continue with Google</button>
             <form className="signin-form" onSubmit={sendLink}>
               <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
               <button className="primary" disabled={state === "sending" || !email.trim()}>

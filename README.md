@@ -35,9 +35,7 @@ no Sign in button appears. To turn accounts on:
 2. In its SQL editor, run `supabase/migrations/001_init.sql`, then `002_grants.sql`. They create `profiles`,
    `user_cards` and `quiz_entries`, each locked to its owner by row-level security.
 3. Under Authentication → URL Configuration, set the Site URL to the deployed address and
-   add `http://localhost:5173/` to the redirect URLs. Email sign-in links work out of the
-   box. Google needs its provider enabled under Authentication → Providers, with an OAuth
-   client from Google Cloud.
+   add `http://localhost:5173/` to the redirect URLs. Sign-in is by emailed link only.
 4. Copy `.env.example` to `.env.local` and fill in the project URL and anon key (Project
    Settings → API). For the deployed site, add the same two values as repository
    **variables** (Settings → Secrets and variables → Actions → Variables). The anon key is
