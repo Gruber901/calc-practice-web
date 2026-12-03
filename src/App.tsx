@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import SearchBar from "./components/SearchBar";
 import Home from "./screens/Home";
@@ -7,6 +7,8 @@ import Flashcards from "./screens/Flashcards";
 import Quiz from "./screens/Quiz";
 import AccountButton from "./components/Account";
 import LevelDialog from "./components/LevelDialog";
+import AboutDialog from "./components/AboutDialog";
+import { retryFeedbackOutbox } from "./lib/feedback";
 import { useUserData } from "./lib/userData";
 import { countPage } from "./lib/analytics";
 
@@ -24,6 +26,8 @@ export default function App() {
   const user = useUserData();
   const { pathname } = useLocation();
   useEffect(() => countPage(pathname), [pathname]); // one GoatCounter view per screen opened
+  useEffect(() => { retryFeedbackOutbox(); }, []); // feedback that couldn't be sent last time
+  const [about, setAbout] = useState(false);
   return (
     <>
       <header className="nav">
@@ -35,6 +39,7 @@ export default function App() {
         ))}
         <span className="spacer" />
         <SearchBar />
+        <button className="nav-link" onClick={() => setAbout(true)}>About / Feedback</button>
         <AccountButton />
       </header>
       <main className="main">
@@ -53,6 +58,7 @@ export default function App() {
         </Suspense>
       </main>
       {user.level === null && <LevelDialog />}
+      {about && <AboutDialog onClose={() => setAbout(false)} />}
     </>
   );
 }

@@ -1,14 +1,36 @@
-// "Report an error or give feedback" under a quiz question (port of app/feedback.py).
-// Posts to the same Google Form the desktop app uses. Browsers can't read Google's reply
-// (no CORS), so the post is fire-and-forget; reports that fail to leave are kept in an
-// outbox and retried on the next visit.
+// Feedback to Google Forms (port of app/feedback.py), the same two forms the desktop app uses:
+//  - About / Feedback: Type, Message, Where and Contact;
+//  - "Report an error or give feedback" under a quiz question: one Message answer.
+// Browsers can't read Google's reply (no CORS), so a post is fire-and-forget; anything that
+// fails to leave is kept in an outbox in localStorage and retried on the next visit.
 import type { Question } from "./quiz";
 
 export const APP_VERSION = "web-0.1.0";
+export const APP_TITLE = "Calculus Practice";
+export const AUTHOR = "Alex Gruber";
+export const REPO_URL = "https://github.com/Gruber901/calc-practice-web";
+export const DESKTOP_URL = "https://github.com/Gruber901/calc-learning-app";
+
+export const FEEDBACK_PREFILL_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSfmDr744JjQOM1ICgra452LvLUjMq2yqOltGeetira7Ti5kqA" +
+  "/viewform?usp=pp_url&entry.1012283457=TYPE&entry.1925332064=WHERE" +
+  "&entry.1834742546=MESSAGE&entry.248484953=CONTACT";
 export const QUIZ_REPORT_PREFILL_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLScW8H4gbWlgY0pRfZWNKyLJo6YL1WmwZI2YK2pyF4Sv3U-fUw/viewform?usp=pp_url&entry.1739302279=message";
+
 const FIELDS = ["type", "message", "where", "contact"];
-const OUTBOX_KEY = "calc-practice/quiz-report-outbox";
+// Type and Where are multiple-choice questions in the form, so these must match its
+// option labels exactly (Google rejects any other value).
+export const TYPES = ["Bug", "New Feature", "Small Change", "Other"] as const;
+export const WHERE_CHOICES: Record<string, string> = {
+  home: "Home", learn: "Learn", flashcards: "Flashcard", quiz: "Quiz", graphs: "Graphs",
+};
+const OTHER = "Other"; // the form's Type uses Google's built-in "Other:" write-in option
+
+const QUIZ_OUTBOX = "calc-practice/quiz-report-outbox";
+const FEEDBACK_OUTBOX = "calc-practice/feedback-outbox";
+
+type Report = Record<string, string>;
 
 export function parsePrefillUrl(url: string): { postUrl: string; entries: Record<string, string> } | null {
   let u: URL;
@@ -26,7 +48,18 @@ export function parsePrefillUrl(url: string): { postUrl: string; entries: Record
   return { postUrl: `${u.origin}${base}/formResponse`, entries };
 }
 
-export function quizQuestionReport(q: Question, note: string, chosen: number | null): Record<string, string> {
+/** The form body: each field under its entry.<number>; "Other" as Google's write-in option. */
+export function buildPayload(report: Report, entries: Record<string, string>): URLSearchParams {
+  const body = new URLSearchParams();
+  for (const k of FIELDS) if (entries[k]) body.set(entries[k], report[k] ?? "");
+  if (entries.type && report.type === OTHER) {
+    body.set(entries.type, "__other_option__");
+    body.set(`${entries.type}.other_option_response`, OTHER);
+  }
+  return body;
+}
+
+export function quizQuestionReport(q: Question, note: string, chosen: number | null): Report {
   const letter = (i: number | null) => (i === null ? "none" : `${String.fromCharCode(65 + i)}. ${q.choices[i]}`);
   const lines = [
     note.trim(), "", "---",
@@ -40,36 +73,42 @@ export function quizQuestionReport(q: Question, note: string, chosen: number | n
   return { type: "Bug", message: lines.join("\n") };
 }
 
-async function post(report: Record<string, string>): Promise<boolean> {
-  const target = parsePrefillUrl(QUIZ_REPORT_PREFILL_URL);
+async function post(prefillUrl: string, report: Report): Promise<boolean> {
+  const target = parsePrefillUrl(prefillUrl);
   if (!target) return false;
-  const body = new URLSearchParams();
-  for (const k of FIELDS) if (target.entries[k]) body.set(target.entries[k], report[k] ?? "");
   try {
-    await fetch(target.postUrl, { method: "POST", mode: "no-cors", body });
+    await fetch(target.postUrl, { method: "POST", mode: "no-cors", body: buildPayload(report, target.entries) });
     return true; // an opaque reply: it left the browser, which is all we can know
   } catch {
     return false;
   }
 }
 
-function readOutbox(): Record<string, string>[] {
+function readOutbox(key: string): Report[] {
   try {
-    return JSON.parse(localStorage.getItem(OUTBOX_KEY) ?? "[]");
+    return JSON.parse(localStorage.getItem(key) ?? "[]");
   } catch {
     return [];
   }
 }
 
-export async function sendReport(report: Record<string, string>): Promise<boolean> {
-  const ok = await post(report);
-  if (!ok) localStorage.setItem(OUTBOX_KEY, JSON.stringify([...readOutbox(), report]));
+async function sendVia(prefillUrl: string, outbox: string, report: Report): Promise<boolean> {
+  const ok = await post(prefillUrl, report);
+  if (!ok) localStorage.setItem(outbox, JSON.stringify([...readOutbox(outbox), report]));
   return ok;
 }
 
-export async function retryOutbox() {
-  const waiting = readOutbox();
+async function retryVia(prefillUrl: string, outbox: string) {
+  const waiting = readOutbox(outbox);
   if (!waiting.length) return;
-  localStorage.removeItem(OUTBOX_KEY);
-  for (const r of waiting) await sendReport(r);
+  localStorage.removeItem(outbox);
+  for (const r of waiting) await sendVia(prefillUrl, outbox, r);
 }
+
+// --- quiz question reports ---
+export const sendReport = (report: Report) => sendVia(QUIZ_REPORT_PREFILL_URL, QUIZ_OUTBOX, report);
+export const retryOutbox = () => retryVia(QUIZ_REPORT_PREFILL_URL, QUIZ_OUTBOX);
+
+// --- About / Feedback ---
+export const sendFeedback = (report: Report) => sendVia(FEEDBACK_PREFILL_URL, FEEDBACK_OUTBOX, report);
+export const retryFeedbackOutbox = () => retryVia(FEEDBACK_PREFILL_URL, FEEDBACK_OUTBOX);

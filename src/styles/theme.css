@@ -262,3 +262,18 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .signin-form { display: flex; gap: 8px; }
 .signin-form input { flex: 1; min-width: 0; }
 .error-text { color: #e5534b; }
+
+/* --- About / Feedback --- */
+.nav button.nav-link { background: none; border: none; color: var(--text-muted); font-size: 15px; white-space: nowrap; padding: 6px 4px; }
+.nav button.nav-link:hover { color: var(--text); background: none; }
+.about-dialog .about-title { font-size: 28px; }
+.about-dialog h3 { margin: 0; font-size: 18px; }
+.about-dialog hr { border: none; border-top: 1px solid var(--border); width: 100%; margin: 4px 0; }
+.about-dialog a { color: var(--accent); }
+.about-form { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: start; }
+.about-form label { padding-top: 7px; }
+.about-form textarea { resize: vertical; min-height: 120px; font: inherit; }
+@media (max-width: 560px) { .about-form { grid-template-columns: 1fr; } .about-form label { padding-top: 0; } }
+/* Mid-width windows: tighten the nav so the About button fits without sideways scroll. */
+@media (max-width: 1000px) { .nav { gap: 14px; } .nav .search input { width: 150px; } }
+@media (max-width: 1150px) { .nav .brand { display: none; } }
