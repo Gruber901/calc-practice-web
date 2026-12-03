@@ -43,15 +43,15 @@ export default function Quiz() {
   }, []);
 
   const units = content.units.filter((u) => checked.has(u));
-  // The user's level, widened to "both" if they ticked an out-of-level unit.
-  const quizLevel = units.some((u) => !inLevelUnit(u)) ? "both" : level;
+  // The user's level, widened to Calc 2 (everything) if they ticked an out-of-level unit.
+  const quizLevel = units.some((u) => !inLevelUnit(u)) ? "calc2" : level;
   const available = questions.filter((q) => units.includes(q.unit) && levelIncludes(quizLevel, q.level)).length;
 
   const begin = (qs: Question[], us: string[]) => {
     if (qs.length) setStage({ name: "question", questions: qs, answers: qs.map(() => null), index: 0, units: us });
   };
   const start = (us = units, weakBias = weakOn, len = length) => {
-    const lvl = us.some((u) => !inLevelUnit(u)) ? "both" : level;
+    const lvl = us.some((u) => !inLevelUnit(u)) ? "calc2" : level;
     begin(buildQuiz(us, len, lvl, { weakBias, history: user.quizHistory, questions }), us);
   };
 

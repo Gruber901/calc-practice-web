@@ -3,7 +3,8 @@
 import figureManifest from "../figures.json";
 
 export type Level = "calc1" | "calc2";
-export type LevelSetting = Level | "both";
+/** The user's setting: Calc 1 is calc1 content only, Calc 2 is everything (it builds on Calc 1). */
+export type LevelSetting = Level;
 
 export interface Topic {
   id: string;
@@ -50,14 +51,21 @@ export interface FigureImage {
 }
 
 export const LEVELS: Level[] = ["calc1", "calc2"];
-export const LEVEL_LABELS: Record<LevelSetting, string> = { calc1: "Calc 1", calc2: "Calc 2", both: "Both" };
+export const LEVEL_LABELS: Record<LevelSetting, string> = { calc1: "Calc 1", calc2: "Calc 2" };
 const CALC2_SOURCES = new Set(["techniques"]);
 // Card files that aren't flashcards (reference material); the quiz skips them too.
 export const NON_CARD_SOURCES = new Set(["unit1_foundations", "unit2_unit_circle", "extra_rules"]);
 export const COMING_SOON: Lesson = { blocks: [{ type: "text", text: "Lesson coming soon." }] };
 
-export function levelIncludes(current: LevelSetting, level: string): boolean {
-  return current === "both" || level === current;
+/** The old "both" setting (saved by earlier versions, locally or in an account) now means Calc 2. */
+export function normalizeLevel(value: unknown): LevelSetting | null {
+  if (value === "both") return "calc2";
+  return value === "calc1" || value === "calc2" ? value : null;
+}
+
+/** True if content tagged `level` belongs to the setting `current`: Calc 2 holds everything. */
+export function levelIncludes(current: LevelSetting | "both", level: string): boolean {
+  return level === "calc1" || normalizeLevel(current) === "calc2";
 }
 
 export function levelLabel(value: string): string {

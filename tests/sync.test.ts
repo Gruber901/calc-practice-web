@@ -4,7 +4,7 @@ import { EMPTY, type QuizEntry, type UserData } from "../src/lib/userData";
 import type { Topic } from "../src/lib/content";
 
 const card = (id: string, name = id): Topic => ({ id, name, level: "calc1", category: "mine", user: true });
-const quiz = (date: string): QuizEntry => ({ date, level: "both", units: ["Derivatives"], results: [] });
+const quiz = (date: string): QuizEntry => ({ date, level: "calc2", units: ["Derivatives"], results: [] });
 
 describe("mergeGuest", () => {
   it("adds guest cards and quizzes to the account's", () => {

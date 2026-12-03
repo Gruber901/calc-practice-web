@@ -3,7 +3,7 @@
 // `useUserData()`; it saves to localStorage, and when signed in it also syncs to
 // Supabase (see sync.ts), which plugs in through `setRemote`.
 import { useSyncExternalStore } from "react";
-import type { LevelSetting, Topic } from "./content";
+import { type LevelSetting, type Topic, normalizeLevel } from "./content";
 
 export interface QuizResult {
   question_id: string;
@@ -20,7 +20,7 @@ export interface QuizEntry {
 }
 
 export interface UserData {
-  level: LevelSetting | null; // null until the user picks one (the app then behaves as "both")
+  level: LevelSetting | null; // null until the user picks one (the app then shows everything, as Calc 2)
   customDeck: string[] | null; // null = never saved, so the first Custom click opens the picker
   userCards: Topic[];
   quizHistory: QuizEntry[];
@@ -47,10 +47,18 @@ export interface Remote {
   push(change: Partial<UserData>, data: UserData): void;
 }
 
+/** Fill in missing fields and turn an old "both" level into Calc 2. */
+export function clean(d: Partial<UserData>): UserData {
+  const out = { ...EMPTY, ...d };
+  out.level = normalizeLevel(out.level);
+  out.quizHistory = out.quizHistory.map((q) => ({ ...q, level: normalizeLevel(q.level) ?? "calc2" }));
+  return out;
+}
+
 function readLocal(): UserData {
   try {
     const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    return raw ? { ...EMPTY, ...JSON.parse(raw) } : { ...EMPTY };
+    return raw ? clean(JSON.parse(raw)) : { ...EMPTY };
   } catch {
     return { ...EMPTY };
   }
@@ -86,7 +94,7 @@ export function update(change: Partial<UserData>) {
 
 /** Replace everything (used by sync when the account's data arrives). */
 export function replaceAll(next: UserData) {
-  data = { ...EMPTY, ...next };
+  data = clean(next);
   writeLocal();
   emit();
 }
@@ -108,7 +116,7 @@ export function useUserData(): UserData {
 
 // --- small helpers the screens use ---
 export function currentLevel(d: UserData = data): LevelSetting {
-  return d.level ?? "both";
+  return d.level ?? "calc2";
 }
 
 export function setLevel(level: LevelSetting) {

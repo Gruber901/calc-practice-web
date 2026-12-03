@@ -1,11 +1,10 @@
-// First-visit prompt: Calc 1, Calc 2 or Both (port of app/widgets/level_dialog.py).
+// First-visit prompt: Calc 1 or Calc 2 (port of app/widgets/level_dialog.py).
 import { type LevelSetting } from "../lib/content";
 import { setLevel } from "../lib/userData";
 
 const OPTIONS: [LevelSetting, string, string][] = [
   ["calc1", "Calc 1", "Trig, derivatives, basic integrals, the FTC and trig integrals."],
-  ["calc2", "Calc 2", "Integration techniques, approximation, improper integrals, applications, sequences and series."],
-  ["both", "Both", "Everything, with nothing hidden."],
+  ["calc2", "Calc 2", "Everything in Calc 1, plus integration techniques, approximation, improper integrals, applications, sequences and series."],
 ];
 
 export default function LevelDialog() {

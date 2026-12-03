@@ -209,7 +209,7 @@ export function describeKey(key: string, content: ContentStore = store()): [stri
 }
 
 /** The `n` lowest-accuracy topics (below 100%) at `level`, lowest first. */
-export function weakTopics(history: QuizEntry[], level: LevelSetting = "both", n = 3, now = new Date(), content: ContentStore = store()): WeakTopic[] {
+export function weakTopics(history: QuizEntry[], level: LevelSetting = "calc2", n = 3, now = new Date(), content: ContentStore = store()): WeakTopic[] {
   const out: WeakTopic[] = [];
   for (const [key, [right, total]] of topicAccuracy(history, now)) {
     if (right === total) continue;
