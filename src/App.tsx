@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import SearchBar from "./components/SearchBar";
 import Home from "./screens/Home";
 import Learn from "./screens/Learn";
@@ -8,6 +8,7 @@ import Quiz from "./screens/Quiz";
 import AccountButton from "./components/Account";
 import LevelDialog from "./components/LevelDialog";
 import { useUserData } from "./lib/userData";
+import { countPage } from "./lib/analytics";
 
 const Graphs = lazy(() => import("./screens/Graphs")); // Plotly is big: load it with the Graphs screen
 
@@ -21,6 +22,8 @@ const TABS = [
 
 export default function App() {
   const user = useUserData();
+  const { pathname } = useLocation();
+  useEffect(() => countPage(pathname), [pathname]); // one GoatCounter view per screen opened
   return (
     <>
       <header className="nav">
