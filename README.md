@@ -51,5 +51,4 @@ Pages. In the repo, set Settings → Pages → Source to **GitHub Actions**. Rou
 so any static host works with no rewrite rules.
 
 ## Not ported (yet)
-- The guided app tour
 - Two graphs that the desktop app also hides (Sequence Limits, Radius of Convergence)
