@@ -133,7 +133,7 @@ function LessonPage({ lessonId }: { lessonId: string }) {
   const askAI = (
     <div key="ask-ai" className="ask-ai-row">
       <AskAIButton label="Get another example question" prompt={anotherExamplePrompt(lessonId)} />
-      <span className="hint">Ask ChatGPT or Claude for a new practice problem on this lesson.</span>
+      <span className="hint">Ask ChatGPT or Claude for a new practice problem on this lesson. It may take a second to load.</span>
     </div>
   );
   // The button goes just above the recap (the last summary box, or a "Recap" heading), else at the end.
