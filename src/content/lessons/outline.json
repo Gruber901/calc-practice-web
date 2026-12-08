@@ -14,6 +14,7 @@
       {"title": "Improper Integrals", "lesson": "improper-integrals"}]},
     {"title": "Applications", "level": "calc2", "unit": "Applications", "children": [
       {"title": "Volumes of Revolution", "lesson": "volumes"},
+      {"title": "The Shell Method", "lesson": "shells"},
       {"title": "Arc Length", "lesson": "arc-length"},
       {"title": "Surface Area", "lesson": "surface-area"}]}]},
   {"title": "Sequences & Series", "level": "calc2", "unit": "Series", "children": [
