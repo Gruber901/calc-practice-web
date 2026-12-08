@@ -1,4 +1,4 @@
-// Feedback to Google Forms (port of app/feedback.py), the same two forms the desktop app uses:
+// Feedback to Google Forms, two forms:
 //  - About / Feedback: Type, Message, Where and Contact;
 //  - "Report an error or give feedback" under a quiz question: one Message answer.
 // Browsers can't read Google's reply (no CORS), so a post is fire-and-forget; anything that

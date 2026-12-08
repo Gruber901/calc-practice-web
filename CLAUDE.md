@@ -3,22 +3,19 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Overview
-The browser version of the "Calculus Practice" desktop app: Home, Learn, Flashcards, Quiz and Graphs, with optional Supabase accounts. Vite + React 19 + TypeScript, KaTeX for math, Plotly for graphs, react-router with `#/…` routes. It deploys as a static site to GitHub Pages (`Gruber901/calc-practice-web`) from `main` via `.github/workflows/deploy.yml` (test, build, publish).
+"Calculus Practice" in the browser: Home, Learn, Flashcards, Quiz and Graphs, with optional Supabase accounts. Vite + React 19 + TypeScript, KaTeX for math, Plotly for graphs, react-router with `#/…` routes. It deploys as a static site to GitHub Pages (`Gruber901/calc-practice-web`) from `main` via `.github/workflows/deploy.yml` (test, build, publish).
 
-Most of `src/lib` is a port of a desktop module (`../free_coding_project/app/…`); each file's header comment names it. Keep behaviour in step with the desktop app unless the user asks otherwise. The desktop repo is reference only: work happens here.
+This repo is the only place the app is developed. It began as a port of an older desktop app (`../free_coding_project`), which is now frozen legacy: never read, edit, sync from, or try to keep in step with it. All features and content changes are made here.
 
 ## Commands
 - `npm run dev`: dev server on http://localhost:5173 (`.claude/launch.json` entry `web`, so use preview_start `web`)
 - `npm test`: Vitest (`tests/`): every math string in the content renders in KaTeX, level rules, guest→account sync merge
 - `npm run typecheck`, `npm run build` (typecheck + production build into `dist/`)
-- `npm run sync`: copy content from the desktop repo (see below)
 
-## Content is copied from the desktop repo, never edited here
-`src/content/` (topics and lessons JSON), `public/figures/` + `src/figures.json`, `public/thumbnails/`, the icons and fonts are all generated from `../free_coding_project` and committed (CI only has Node). To change content, edit it in the desktop repo, then:
-- `npm run sync`: JSON, icons, fonts, hand-made thumbnails
-- `python scripts/export_figures.py` and `python ../calc-practice-web/scripts/export_thumbnails.py` (the second run from the desktop root): these use the desktop app's matplotlib code, so run them with that project's Python
-
-`DESKTOP=<path>` overrides the desktop location for all three.
+## Content is edited here
+- `src/content/topics/*.json` (flashcard topics) and `src/content/lessons/*.json` + `outline.json` (lessons) are the source of truth: edit them directly. `npm test` checks that every math string renders in KaTeX.
+- Lesson figures are pre-drawn PNGs in `public/figures/`, listed in `src/figures.json` under `<lesson id>/<block index>`. A block's `figure` spec in the JSON is not drawn by the site, only the image is. Inserting or removing blocks shifts the indexes, so update the `figures.json` keys to match. A new figure needs a new image (or a Plotly/SVG component).
+- Gallery thumbnails are PNGs in `public/thumbnails/`; icons in `public/`, fonts in `src/assets/fonts/`.
 
 ## Architecture
 - `src/App.tsx`: nav bar, routes, first-run level dialog, tour offer, About / Feedback. Graphs is lazy-loaded (Plotly is large).

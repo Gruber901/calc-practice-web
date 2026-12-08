@@ -31,7 +31,7 @@ export default function App() {
   useEffect(() => { retryFeedbackOutbox(); }, []); // feedback that couldn't be sent last time
   const [about, setAbout] = useState(false);
   const touring = useTourActive();
-  // Offer the tour once, right after the first-run level question (as the desktop app does).
+  // Offer the tour once, right after the first-run level question.
   const [askedLevel, setAskedLevel] = useState(false);
   useEffect(() => { if (user.level === null) setAskedLevel(true); }, [user.level]);
   const offerTour = askedLevel && user.level !== null && !user.tourSeen && !touring;

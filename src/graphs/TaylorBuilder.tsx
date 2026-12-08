@@ -1,5 +1,5 @@
-// Taylor polynomial builder: f and its degree-n Taylor polynomial about a
-// (port of app/widgets/taylor_builder.py). Click or drag on the plot to move the center.
+// Taylor polynomial builder: f and its degree-n Taylor polynomial about a.
+// Click or drag on the plot to move the center.
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, TexLine, axis, g, linspace } from "./Plot";

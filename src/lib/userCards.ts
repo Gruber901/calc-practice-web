@@ -1,4 +1,4 @@
-// Flashcards the user writes (port of app/user_cards.py). Stored in the user-data store.
+// Flashcards the user writes. Stored in the user-data store.
 import type { Topic } from "./content";
 import { texError } from "./math";
 import { UNICODE_TEX } from "./mathSymbols";

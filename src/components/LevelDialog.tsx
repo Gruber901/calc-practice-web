@@ -1,4 +1,4 @@
-// First-visit prompt: Calc 1 or Calc 2 (port of app/widgets/level_dialog.py).
+// First-visit prompt: Calc 1 or Calc 2.
 import { type LevelSetting } from "../lib/content";
 import { setLevel } from "../lib/userData";
 

@@ -1,4 +1,4 @@
-// Quiz: setup → questions → results with a review of every answer (port of app/screens/quiz.py).
+// Quiz: setup → questions → results with a review of every answer.
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Figure, Rich } from "../components/Math";

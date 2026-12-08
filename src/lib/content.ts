@@ -1,5 +1,5 @@
-// All topic, outline and lesson data, bundled at build time (port of app/content.py).
-// The JSON in src/content is copied from the desktop app by `npm run sync`.
+// All topic, outline and lesson data, bundled at build time.
+// The JSON in src/content is the source of truth: edit it directly.
 import figureManifest from "../figures.json";
 
 export type Level = "calc1" | "calc2";

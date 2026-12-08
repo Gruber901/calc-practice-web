@@ -1,4 +1,4 @@
-// Dialog for writing or editing one of your own flashcards (port of app/widgets/card_editor.py).
+// Dialog for writing or editing one of your own flashcards.
 import { useEffect, useRef, useState } from "react";
 import type { Topic } from "../lib/content";
 import { texError } from "../lib/math";

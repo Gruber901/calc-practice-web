@@ -1,4 +1,4 @@
-// Math symbols the card editor can insert (port of app/math_symbols.py).
+// Math symbols the card editor can insert.
 export interface MathSymbol {
   text: string; // button label; inserted as-is into plain fields
   tex: string; // inserted into a math answer

@@ -1,4 +1,4 @@
-// The Custom deck picker (port of app/widgets/deck_picker.py): category → unit → card
+// The Custom deck picker: category → unit → card
 // checkboxes. Out-of-level cards are dimmed and locked but keep their saved state.
 // "My cards" holds the user's own cards; adding/editing/deleting them saves at once,
 // while the deck selection waits for OK.

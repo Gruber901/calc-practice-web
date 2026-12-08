@@ -1,4 +1,4 @@
-// Arc length: n straight chords vs the exact length (port of app/widgets/arc_length.py).
+// Arc length: n straight chords vs the exact length.
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, TexLine, axis, g, linspace } from "./Plot";

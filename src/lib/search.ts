@@ -1,4 +1,4 @@
-// Global search over lessons, lesson sections, topics and graphs (port of app/search.py).
+// Global search over lessons, lesson sections, topics and graphs.
 // Ranking: 0 title starts with the query, 1 every word starts a title word,
 // 2 every word in the title, 3 every word in title or subtitle. Ties: kind, then title.
 import { type ContentStore, store } from "./content";

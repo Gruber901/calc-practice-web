@@ -1,4 +1,4 @@
-// Quiz questions, quiz building, grading and weak topics (port of app/quiz.py).
+// Quiz questions, quiz building, grading and weak topics.
 import { type ContentStore, type FigureImage, type LevelSetting, type Topic, levelIncludes, NON_CARD_SOURCES, store } from "./content";
 import type { QuizEntry, QuizResult } from "./userData";
 

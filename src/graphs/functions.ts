@@ -1,4 +1,4 @@
-// The functions several graphs share (port of app/widgets/functions.py).
+// The functions several graphs share.
 // f, F = function and antiderivative; d1, d2, d4 = derivatives; *_latex use @ for the variable.
 export interface Fn {
   f: (x: number) => number;

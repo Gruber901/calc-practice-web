@@ -1,23 +1,14 @@
 # Calculus Practice (web)
 
-The browser version of the Calculus Practice desktop app: Home, Learn, Flashcards, Quiz and
+Calculus Practice in the browser: Home, Learn, Flashcards, Quiz and
 Graphs, with optional accounts that sync your level, Custom deck, your own cards and quiz
 history across devices. Vite + React + TypeScript, KaTeX for math, Plotly for graphs,
 Supabase for sign-in and storage. It deploys as a static site to GitHub Pages.
 
-## Content comes from the desktop repo
-The desktop project (`../free_coding_project`) holds the source of truth for content. After
-editing lessons or cards there, refresh this project's copies and commit them:
-
-```
-npm run sync                                                  # JSON, icons, fonts, hand-made thumbnails
-cd ../free_coding_project
-python ../calc-practice-web/scripts/export_figures.py         # lesson figures -> public/figures
-python ../calc-practice-web/scripts/export_thumbnails.py      # gallery thumbnails -> public/thumbnails
-```
-
-The two Python scripts reuse the desktop's matplotlib drawing code, so run them with the
-desktop app's Python. Set `DESKTOP=<path>` if the desktop repo is somewhere else.
+## Content
+All content lives in this repo and is edited here: topics and lessons in `src/content/`
+(JSON), lesson figure images in `public/figures/` (listed in `src/figures.json` by
+`<lesson id>/<block index>`), and gallery thumbnails in `public/thumbnails/`.
 
 ## Develop
 ```
@@ -50,5 +41,5 @@ Push to `main` on GitHub. `.github/workflows/deploy.yml` tests, builds and publi
 Pages. In the repo, set Settings → Pages → Source to **GitHub Actions**. Routes use `#/…`,
 so any static host works with no rewrite rules.
 
-## Not ported (yet)
-- Two graphs that the desktop app also hides (Sequence Limits, Radius of Convergence)
+## Not built yet
+- Two hidden graphs (Sequence Limits, Radius of Convergence)

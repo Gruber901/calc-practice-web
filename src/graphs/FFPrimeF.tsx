@@ -1,4 +1,4 @@
-// F, f and f′ stacked on one x-axis with a draggable marker (port of app/widgets/f_fprime_F.py).
+// F, f and f′ stacked on one x-axis with a draggable marker.
 // Each plot is the derivative of the one above: orange pairs F's slope with f's height,
 // purple pairs f's slope with f′'s height.
 import { useState } from "react";

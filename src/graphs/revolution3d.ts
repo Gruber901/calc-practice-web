@@ -1,10 +1,10 @@
-// Shared 3D pieces for the solids of revolution (port of app/widgets/revolution3d.py).
+// Shared 3D pieces for the solids of revolution.
 // x is always the axis of revolution. Plotly's scene gives drag-to-rotate and scroll zoom.
 import { linspace } from "./Plot";
 
 export const N_THETA = 36;
 
-// (elevation, azimuth) in degrees, as in the desktop app's matplotlib views.
+// (elevation, azimuth) in degrees, like a matplotlib view.
 export const VIEWS: Record<string, [number, number]> = {
   Default: [20, -60],
   Side: [0, -90],
@@ -53,7 +53,7 @@ export function ring(t: number, inner: number, outer: number, color: string) {
   };
 }
 
-/** Scene for x in [a, b] and radius up to m, with box proportions like the desktop app. */
+/** Scene for x in [a, b] and radius up to m, with fixed box proportions. */
 export function scene(a: number, b: number, m: number, view: string) {
   const span = Math.max(b - a, 2 * m);
   const ax = (range: [number, number], title: string) => ({ range, title: { text: title }, showspikes: false, nticks: 5 });
@@ -68,7 +68,7 @@ export function scene(a: number, b: number, m: number, view: string) {
   };
 }
 
-// Composite Gauss-Legendre with 8 points per piece (port of arc_length.integrate).
+// Composite Gauss-Legendre with 8 points per piece.
 const GL_NODES = [-0.9602898564975363, -0.7966664774136267, -0.525532409916329, -0.1834346424956498, 0.1834346424956498, 0.525532409916329, 0.7966664774136267, 0.9602898564975363];
 const GL_WEIGHTS = [0.1012285362903763, 0.2223810344533745, 0.3137066458778873, 0.362683783378362, 0.362683783378362, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763];
 

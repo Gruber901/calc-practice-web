@@ -1,4 +1,4 @@
-// Flashcards (port of app/screens/flashcards.py): decks, flip, grade, back, shortcuts.
+// Flashcards: decks, flip, grade, back, shortcuts.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DeckPicker from "../components/DeckPicker";

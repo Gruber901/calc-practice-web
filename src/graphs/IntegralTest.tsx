@@ -1,5 +1,4 @@
-// Integral test: rectangles of height aₙ = f(n), width 1, against y = f(x)
-// (port of app/widgets/integral_test.py).
+// Integral test: rectangles of height aₙ = f(n), width 1, against y = f(x).
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, TexLine, axis, g, linspace } from "./Plot";

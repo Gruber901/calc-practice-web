@@ -1,4 +1,4 @@
-// Home (port of app/screens/home.py): level switch, Continue, weak topics, section cards.
+// Home: level switch, Continue, weak topics, section cards.
 import { startTour } from "../lib/tour";
 import { Link, useNavigate } from "react-router-dom";
 import { type LevelSetting, LEVEL_LABELS, store } from "../lib/content";

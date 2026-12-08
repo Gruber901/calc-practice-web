@@ -1,6 +1,5 @@
 // "Ask AI" prompts: the student picks ChatGPT or Claude (components/AskAIDialog.tsx) and that site opens
 // in a new tab with the prompt already written. Nothing is sent from this site; it's only a link.
-// (Web only: the desktop app has no equivalent.)
 import { levelLabel, store } from "./content";
 import type { Question } from "./quiz";
 

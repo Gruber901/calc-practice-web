@@ -1,5 +1,4 @@
-// Surface area of revolution about the x-axis, band by band as frustums
-// (port of app/widgets/surface_area.py).
+// Surface area of revolution about the x-axis, band by band as frustums.
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, TexLine, axis, linspace } from "./Plot";

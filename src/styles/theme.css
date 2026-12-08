@@ -1,4 +1,4 @@
-/* Colors from the desktop app's PALETTE (app/styles.py). */
+/* App color palette. */
 @font-face { font-family: "Open Sans"; src: url("../assets/fonts/OpenSans-Regular.ttf") format("truetype"); font-weight: 400; }
 @font-face { font-family: "Open Sans"; src: url("../assets/fonts/OpenSans-SemiBold.ttf") format("truetype"); font-weight: 600 700; }
 

@@ -1,4 +1,4 @@
-// The app tour (port of app/widgets/tour.py): a shade over the whole app with a hole
+// The app tour: a shade over the whole app with a hole
 // around each step's target and a bubble explaining it. Every click and shortcut under
 // the shade is swallowed; Next/Back (or the arrow keys) move, Skip or Esc leaves.
 // Steps that look inside the Custom deck picker and the card editor open tour-only

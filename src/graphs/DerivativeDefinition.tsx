@@ -1,4 +1,4 @@
-// Secant → tangent (port of app/widgets/derivative_definition.py).
+// Secant → tangent.
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, axis, linspace } from "./Plot";

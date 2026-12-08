@@ -1,4 +1,4 @@
-// Graphs: gallery of cards, and one graph at a time (port of app/screens/graphs.py).
+// Graphs: gallery of cards, and one graph at a time.
 import { type ComponentType, Suspense, lazy } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { levelIncludes, levelLabel, store } from "../lib/content";

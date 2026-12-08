@@ -1,5 +1,5 @@
 // A Plotly chart that redraws in place when its data or layout change, plus the small
-// controls every graph panel uses (port of the desktop's matplotlib canvas + Qt controls).
+// controls every graph panel uses.
 import { useEffect, useRef } from "react";
 import Plotly from "plotly.js-dist-min";
 import { renderTex } from "../lib/math";

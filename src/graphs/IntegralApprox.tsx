@@ -1,5 +1,4 @@
-// Left / Right / Midpoint / Trapezoid / Simpson approximations with the error bound
-// (port of app/widgets/integral_approx.py).
+// Left / Right / Midpoint / Trapezoid / Simpson approximations with the error bound.
 import { useState } from "react";
 import { FUNCTIONS, FUNCTION_NAMES, type Fn } from "./functions";
 import GraphLayout, { type GraphProps } from "./GraphLayout";

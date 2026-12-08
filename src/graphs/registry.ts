@@ -1,5 +1,5 @@
-// The Graphs gallery (port of app/graph_registry.py). `hidden` entries (no widget in the
-// desktop gallery either) stay out of the gallery, search and "See it:" rows.
+// The Graphs gallery. `hidden` entries (no widget yet)
+// stay out of the gallery, search and "See it:" rows.
 import type { GraphInfo } from "../lib/search";
 
 export interface GraphEntry extends GraphInfo {

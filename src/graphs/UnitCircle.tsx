@@ -1,5 +1,5 @@
 // Unit circle (SVG, draggable) beside a sin/cos/tan wave, both driven by one angle in
-// whole degrees (port of app/widgets/unit_circle.py).
+// whole degrees.
 import { useEffect, useRef, useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, axis, linspace } from "./Plot";

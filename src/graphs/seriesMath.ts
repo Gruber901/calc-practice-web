@@ -1,4 +1,4 @@
-// Taylor polynomials of a few standard functions (port of app/widgets/series_math.py):
+// Taylor polynomials of a few standard functions:
 // exact coefficients about any center a where the function is defined, and the radius.
 const factorial = (k: number) => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return f; };
 

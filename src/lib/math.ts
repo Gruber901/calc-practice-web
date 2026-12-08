@@ -1,4 +1,4 @@
-// Turns "text with $math$" into HTML with KaTeX (replaces the desktop app's mathtext images).
+// Turns "text with $math$" into HTML with KaTeX.
 import katex from "katex";
 
 export const MATH_PATTERN = /\$(.+?)\$/gs;

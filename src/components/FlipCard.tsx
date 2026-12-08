@@ -1,4 +1,4 @@
-// A card that flips in 3D (port of app/widgets/flip_card.py). Front: name (as math if
+// A card that flips in 3D. Front: name (as math if
 // name_latex); back: latex (or formula text) with the note under it.
 import { Tex } from "./Math";
 

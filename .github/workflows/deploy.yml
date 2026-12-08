@@ -1,6 +1,5 @@
 # Build the site and publish it to GitHub Pages on every push to main.
-# Content (src/content, public/figures, public/thumbnails) is synced from the desktop
-# repo locally and committed, so CI only needs Node.
+# Content (src/content, public/figures, public/thumbnails) is committed, so CI only needs Node.
 name: Deploy
 
 on:

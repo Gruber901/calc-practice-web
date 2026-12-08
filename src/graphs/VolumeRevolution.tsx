@@ -1,4 +1,4 @@
-// Disk / washer method about the x-axis (port of app/widgets/volume_revolution.py).
+// Disk / washer method about the x-axis.
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, TexLine, axis, linspace } from "./Plot";

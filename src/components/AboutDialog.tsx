@@ -1,4 +1,4 @@
-// About the app on top, a feedback / suggestion form below (port of app/widgets/about_dialog.py).
+// About the app on top, a feedback / suggestion form below.
 // The screen it was opened from becomes the form's Where answer; that screen's lesson or
 // graph name and the version are added to the end of the message, so a bug report says
 // exactly where it happened.

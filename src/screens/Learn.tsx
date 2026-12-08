@@ -1,4 +1,4 @@
-// Learn: outline sidebar + lesson page (port of app/screens/learn.py and lesson_sidebar.py).
+// Learn: outline sidebar + lesson page.
 import { tourActive } from "../lib/tour";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";

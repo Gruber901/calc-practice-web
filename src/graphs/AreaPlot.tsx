@@ -1,4 +1,4 @@
-// Shaded area between a and b with the FTC worked out (port of app/widgets/area_plot.py).
+// Shaded area between a and b with the FTC worked out.
 import { useState } from "react";
 import { FUNCTIONS, FUNCTION_NAMES } from "./functions";
 import GraphLayout, { type GraphProps } from "./GraphLayout";

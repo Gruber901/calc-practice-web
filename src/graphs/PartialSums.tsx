@@ -1,4 +1,4 @@
-// Terms aₙ (top) and partial sums Sₙ (bottom) of a series (port of app/widgets/partial_sums.py).
+// Terms aₙ (top) and partial sums Sₙ (bottom) of a series.
 import { useState } from "react";
 import GraphLayout, { type GraphProps } from "./GraphLayout";
 import Plot, { Select, Slider, TexLine, axis, g, linspace } from "./Plot";
