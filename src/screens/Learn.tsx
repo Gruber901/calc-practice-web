@@ -7,7 +7,8 @@ import { Figure, Formula, Rich } from "../components/Math";
 import { type OutlineNode, iterLeaves, levelIncludes, levelLabel, store } from "../lib/content";
 import { currentLevel, update, useUserData } from "../lib/userData";
 import { VISIBLE_GRAPHS, graphById } from "../graphs/registry";
-import { anotherExamplePrompt, askClaudeUrl } from "../lib/askClaude";
+import { anotherExamplePrompt } from "../lib/askAI";
+import { AskAIButton } from "../components/AskAIDialog";
 
 function nodeLevels(node: OutlineNode): Set<string> {
   const leaves = node.children ? [...iterLeaves(node.children)] : [node];
@@ -129,54 +130,62 @@ function LessonPage({ lessonId }: { lessonId: string }) {
   const lesson = content.lesson(lessonId);
   const graphs = VISIBLE_GRAPHS.filter((g) => g.lessonId === lessonId).map((g) => g.id);
   const counts = { question: 0, example: 0, heading: 0 };
+  const askAI = (
+    <div key="ask-ai" className="ask-ai-row">
+      <AskAIButton label="Get another example question" prompt={anotherExamplePrompt(lessonId)} />
+      <span className="hint">Ask ChatGPT or Claude for a new practice problem on this lesson.</span>
+    </div>
+  );
+  // The button goes just above the recap (the last summary box, or a "Recap" heading), else at the end.
+  const types = lesson.blocks.map((b) => b.type);
+  let recap = types.lastIndexOf("summary");
+  if (recap < 0) recap = lesson.blocks.map((b) => b.type === "heading" && /^recap\b/i.test(b.text)).lastIndexOf(true);
+  if (recap < 0) recap = lesson.blocks.length;
   return (
     <div className="page">
       <h1>{content.titles.get(lessonId) ?? ""}</h1>
       {graphs.length > 0 && <GraphLinks prefix="See it: " ids={graphs} lessonId={lessonId} tour="see-it" />}
-      {lesson.blocks.map((b, i) => {
-        switch (b.type) {
-          case "text":
-            return <Rich key={i} text={b.text} />;
-          case "heading":
-            return <Rich key={i} as="h2" className="lesson-heading" text={b.text} {...{ id: `heading-${counts.heading++}` }} />;
-          case "summary":
-            return (
-              <div key={i} className="card-box">
-                <div className="topic-name">{b.title ?? "Recap"}</div>
-                {b.ids.map((tid) => {
-                  const t = content.topicsById.get(tid);
-                  if (!t) return <div key={tid}>Unknown topic id: {tid}</div>;
-                  return (
-                    <div key={tid}>
-                      <TopicLink id={tid}>{t.name}</TopicLink>
-                      <Formula topic={t} />
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          case "topic":
-            return <TopicBlock key={i} id={b.id} />;
-          case "question":
-            return <QuestionBlock key={`${lessonId}-${i}`} data={b} number={++counts.question} figure={content.figure(lessonId, i)} />;
-          case "example":
-            return <ExampleBlock key={`${lessonId}-${i}`} data={b} number={++counts.example} figure={content.figure(lessonId, i)} />;
-          case "figure":
-            return <Figure key={i} image={content.figure(lessonId, i)} />;
-          case "graph":
-            return graphById(b.id) ? <GraphLinks key={i} prefix="▶ See it: " ids={[b.id]} lessonId={lessonId} /> : null;
-          default:
-            return null;
-        }
-      })}
-      <div className="ask-claude-row">
-        <a className="ask-claude" href={askClaudeUrl(anotherExamplePrompt(lessonId))} target="_blank" rel="noopener noreferrer">
-          Get another example question ↗
-        </a>
-        <span className="hint">Opens Claude in a new tab with the question already written. Press Enter to send it.</span>
-      </div>
+      {lesson.blocks.map((b, i) => [i === recap && askAI, block(b, i)])}
+      {recap === lesson.blocks.length && askAI}
     </div>
   );
+
+  function block(b: (typeof lesson.blocks)[number], i: number) {
+    switch (b.type) {
+      case "text":
+        return <Rich key={i} text={b.text} />;
+      case "heading":
+        return <Rich key={i} as="h2" className="lesson-heading" text={b.text} {...{ id: `heading-${counts.heading++}` }} />;
+      case "summary":
+        return (
+          <div key={i} className="card-box">
+            <div className="topic-name">{b.title ?? "Recap"}</div>
+            {b.ids.map((tid) => {
+              const t = content.topicsById.get(tid);
+              if (!t) return <div key={tid}>Unknown topic id: {tid}</div>;
+              return (
+                <div key={tid}>
+                  <TopicLink id={tid}>{t.name}</TopicLink>
+                  <Formula topic={t} />
+                </div>
+              );
+            })}
+          </div>
+        );
+      case "topic":
+        return <TopicBlock key={i} id={b.id} />;
+      case "question":
+        return <QuestionBlock key={`${lessonId}-${i}`} data={b} number={++counts.question} figure={content.figure(lessonId, i)} />;
+      case "example":
+        return <ExampleBlock key={`${lessonId}-${i}`} data={b} number={++counts.example} figure={content.figure(lessonId, i)} />;
+      case "figure":
+        return <Figure key={i} image={content.figure(lessonId, i)} />;
+      case "graph":
+        return graphById(b.id) ? <GraphLinks key={i} prefix="▶ See it: " ids={[b.id]} lessonId={lessonId} /> : null;
+      default:
+        return null;
+    }
+  }
 }
 
 function OrphanTopicPage({ topicId }: { topicId: string }) {
