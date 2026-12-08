@@ -32,7 +32,9 @@ export default function ProgressTracker() {
         );
       })}
       <p className="hint">
-        A lesson counts once you get 90% of its practice questions right; a flashcard once you grade it Correct; a quiz question once you answer it right on the Quiz tab.
+        Lessons count once you get 90% of their practice questions right.<br />
+        Flashcards count once you grade them Correct.<br />
+        Quiz questions count once you answer them right on the Quiz tab.
       </p>
     </section>
   );
