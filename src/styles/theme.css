@@ -98,6 +98,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .page textarea { background: var(--card); color: var(--card-ink); border-color: var(--paper-rule); }
 .card-box { background: var(--paper-box); border: 1px solid var(--paper-rule); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .see-it { font-size: 18px; }
+/* "Ask Claude" links (lib/askClaude.ts), drawn as buttons */
+a.ask-claude {
+  align-self: flex-start; display: inline-block; text-decoration: none; font-size: 16px;
+  color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 13px;
+}
+a.ask-claude:hover { background: var(--accent); color: var(--on-accent); }
+.ask-claude-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.ask-claude-row .hint { font-size: 15px; color: var(--paper-muted); }
 .topic-name { font-size: 18px; font-weight: 700; }
 .formula { font-size: 24px; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 .formula.stacked { display: flex; flex-direction: column; align-items: center; gap: 6px; }

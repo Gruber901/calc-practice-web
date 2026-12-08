@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Figure, Rich } from "../components/Math";
 import { levelIncludes, levelLabel, store } from "../lib/content";
+import { askClaudeUrl, explainMistakePrompt } from "../lib/askClaude";
 import { quizQuestionReport, retryOutbox, sendReport } from "../lib/feedback";
 import { type Question, LENGTHS, allQuestions, buildQuiz, grade, reshuffle, unitScores, weakTopics } from "../lib/quiz";
 import { type QuizResult, currentLevel, saveQuiz, useUserData } from "../lib/userData";
@@ -249,6 +250,11 @@ function ReviewCard({ index, q, answer }: { index: number; q: Question; answer: 
       ))}
       {!correct && answer === null && <div>You didn't answer this one.</div>}
       {!correct && q.feedback && <Rich className="feedback reveal" text={q.feedback} />}
+      {!correct && (
+        <a className="ask-claude" href={askClaudeUrl(explainMistakePrompt(q, answer))} target="_blank" rel="noopener noreferrer">
+          {answer === null ? "Ask Claude how to solve this ↗" : "Explain why I got this wrong ↗"}
+        </a>
+      )}
       {!correct && lessonOk && <Link to={`/learn/${q.lessonId}`} style={{ fontSize: 18 }}>Open lesson: {store().titles.get(q.lessonId!)}</Link>}
     </div>
   );

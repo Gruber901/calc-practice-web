@@ -7,6 +7,7 @@ import { Figure, Formula, Rich } from "../components/Math";
 import { type OutlineNode, iterLeaves, levelIncludes, levelLabel, store } from "../lib/content";
 import { currentLevel, update, useUserData } from "../lib/userData";
 import { VISIBLE_GRAPHS, graphById } from "../graphs/registry";
+import { anotherExamplePrompt, askClaudeUrl } from "../lib/askClaude";
 
 function nodeLevels(node: OutlineNode): Set<string> {
   const leaves = node.children ? [...iterLeaves(node.children)] : [node];
@@ -168,6 +169,12 @@ function LessonPage({ lessonId }: { lessonId: string }) {
             return null;
         }
       })}
+      <div className="ask-claude-row">
+        <a className="ask-claude" href={askClaudeUrl(anotherExamplePrompt(lessonId))} target="_blank" rel="noopener noreferrer">
+          Get another example question ↗
+        </a>
+        <span className="hint">Opens Claude in a new tab with the question already written. Press Enter to send it.</span>
+      </div>
     </div>
   );
 }
