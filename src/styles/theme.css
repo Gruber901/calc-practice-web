@@ -152,6 +152,10 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 /* --- Home --- */
 .home { max-width: 1000px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 14px; }
 .home h1 { font-size: 38px; margin: 0; }
+/* Home's gray buttons (level, tour, Quiz these) and the progress card sit a step lighter than the section cards. */
+.home { --home-raised: #363636; }
+.home button:not(.primary):not(.link):not(:disabled) { background: var(--home-raised); }
+.home button:not(.primary):not(.link):hover:not(:disabled) { background: #404040; }
 .home .intro { color: var(--text-muted); margin: 0; }
 .home .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 12px; }
 .home .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; min-height: 170px; cursor: pointer; text-decoration: none; color: inherit; display: block; }
@@ -160,7 +164,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .home .card p, .weak-card p { color: var(--text-muted); margin: 0; }
 .weak-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 22px; display: flex; align-items: center; gap: 16px; }
 .weak-card h3 { margin: 0 0 4px; font-size: 20px; }
-.progress-tracker { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 22px; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.progress-tracker { background: var(--home-raised, var(--surface)); border: 1px solid var(--border); border-radius: 12px; padding: 16px 22px; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .progress-tracker h3 { margin: 0; font-size: 20px; }
 .progress-tracker .hint { margin: 2px 0 0; font-size: 14px; }
 .progress-tracker button.link:disabled { color: var(--text-disabled); text-decoration: none; }
