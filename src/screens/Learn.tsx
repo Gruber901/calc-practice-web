@@ -5,7 +5,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { ExampleBlock, QuestionBlock } from "../components/LessonBlocks";
 import { Figure, Formula, Rich } from "../components/Math";
 import { type OutlineNode, iterLeaves, levelIncludes, levelLabel, store } from "../lib/content";
-import { currentLevel, update, useUserData } from "../lib/userData";
+import { currentLevel, markProgress, update, useUserData } from "../lib/userData";
 import { VISIBLE_GRAPHS, graphById } from "../graphs/registry";
 import { anotherExamplePrompt } from "../lib/askAI";
 import { AskAIButton } from "../components/AskAIDialog";
@@ -174,8 +174,11 @@ function LessonPage({ lessonId }: { lessonId: string }) {
         );
       case "topic":
         return <TopicBlock key={i} id={b.id} />;
-      case "question":
-        return <QuestionBlock key={`${lessonId}-${i}`} data={b} number={++counts.question} figure={content.figure(lessonId, i)} />;
+      case "question": {
+        const n = ++counts.question;
+        return <QuestionBlock key={`${lessonId}-${i}`} data={b} number={n} figure={content.figure(lessonId, i)}
+          onCorrect={() => markProgress("lessonQs", [`${lessonId}#${n}`])} />;
+      }
       case "example":
         return <ExampleBlock key={`${lessonId}-${i}`} data={b} number={++counts.example} figure={content.figure(lessonId, i)} />;
       case "figure":

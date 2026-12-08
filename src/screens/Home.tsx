@@ -1,4 +1,5 @@
-// Home: level switch, Continue, weak topics, section cards.
+// Home: level switch, Continue, weak topics, section cards, progress.
+import ProgressTracker from "../components/ProgressTracker";
 import { startTour } from "../lib/tour";
 import { Link, useNavigate } from "react-router-dom";
 import { type LevelSetting, LEVEL_LABELS, store } from "../lib/content";
@@ -61,6 +62,7 @@ export default function Home() {
           </Link>
         ))}
       </div>
+      <ProgressTracker />
     </div>
   );
 }

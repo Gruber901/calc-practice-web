@@ -11,6 +11,7 @@
   --accent: #6aabff; --accent-hover: #85bbff; --accent-pressed: #4c9aff; --on-accent: #0b1220;
   --incorrect: #e5484d; --incorrect-hover: #ec5d61; --incorrect-tint: rgba(229, 72, 77, 0.16);
   --almost: #f5a524; --almost-hover: #f7b443; --almost-tint: rgba(245, 165, 36, 0.16);
+  --progress: #fddc5c;
   --correct: #30a46c; --correct-hover: #3cb97c; --correct-tint: rgba(48, 164, 108, 0.16);
   --paper: #fafaf7; --paper-box: #ffffff; --paper-rule: #e2dfd6; --paper-muted: #8c8a82;
   --paper-text: #1a1a1a; --paper-link: #0b4f9e; --paper-choice: #53afd4;
@@ -159,6 +160,16 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .home .card p, .weak-card p { color: var(--text-muted); margin: 0; }
 .weak-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 22px; display: flex; align-items: center; gap: 16px; }
 .weak-card h3 { margin: 0 0 4px; font-size: 20px; }
+.progress-tracker { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 22px; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.progress-tracker h3 { margin: 0; font-size: 20px; }
+.progress-tracker .hint { margin: 2px 0 0; font-size: 14px; }
+.progress-tracker button.link:disabled { color: var(--text-disabled); text-decoration: none; }
+.progress-row { display: grid; grid-template-columns: 140px 1fr 120px; align-items: center; gap: 14px; }
+.progress-label { font-weight: 600; }
+.progress-bar { height: 10px; border-radius: 999px; background: var(--surface-muted); border: 1px solid var(--border); overflow: hidden; }
+.progress-fill { height: 100%; background: var(--progress); border-radius: inherit; transition: width 0.4s ease; }
+.progress-count { color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 560px) { .progress-row { grid-template-columns: 1fr auto; } .progress-bar { grid-column: 1 / -1; grid-row: 2; } }
 .continue { align-self: flex-start; padding: 12px 22px !important; }
 
 /* --- Flashcards --- */

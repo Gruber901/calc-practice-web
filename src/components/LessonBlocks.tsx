@@ -6,10 +6,11 @@ const TRIES_BEFORE_REVEAL = 2; // wrong answers allowed before the correct choic
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** Multiple choice: one retry, then the answer is shown. Locks once right or revealed. */
-export function QuestionBlock({ data, number, figure }: {
+export function QuestionBlock({ data, number, figure, onCorrect }: {
   data: { prompt: string; choices: string[]; answer: number; feedback?: string };
   number: number;
   figure?: FigureImage;
+  onCorrect?: () => void; // answered right (first or second try), for progress
 }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [misses, setMisses] = useState(0);
@@ -18,7 +19,10 @@ export function QuestionBlock({ data, number, figure }: {
   const explanation = data.feedback ?? "";
 
   const check = () => {
-    if (chosen === data.answer) return setState("right");
+    if (chosen === data.answer) {
+      onCorrect?.();
+      return setState("right");
+    }
     const m = misses + 1;
     setMisses(m);
     setState(m < TRIES_BEFORE_REVEAL ? "wrong" : "reveal");

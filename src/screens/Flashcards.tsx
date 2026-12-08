@@ -5,7 +5,7 @@ import DeckPicker from "../components/DeckPicker";
 import FlipCard from "../components/FlipCard";
 import { NON_CARD_SOURCES, type Topic, levelIncludes, store } from "../lib/content";
 import { isUserCard } from "../lib/userCards";
-import { currentLevel, update, useUserData } from "../lib/userData";
+import { currentLevel, markProgress, update, useUserData } from "../lib/userData";
 import { topicPath } from "./Learn";
 
 const CUSTOM = "custom";
@@ -82,6 +82,7 @@ export default function Flashcards() {
   const grade = useCallback((result: "incorrect" | "almost" | "correct") => {
     if (!session.queue.length || !revealed) return;
     const [first, ...rest] = session.queue;
+    if (result === "correct") markProgress("cards", [first.id]);
     const missed = new Set(session.missed);
     if (result !== "correct") missed.add(first.id);
     const queue = [...rest];

@@ -1,9 +1,10 @@
 // Everything the app remembers about the user: level, Custom deck, their own cards,
-// quiz history and the last lesson opened. One store the screens read through
+// quiz history, the last lesson opened and progress (what they've got right). One store the screens read through
 // `useUserData()`; it saves to localStorage, and when signed in it also syncs to
 // Supabase (see sync.ts), which plugs in through `setRemote`.
 import { useSyncExternalStore } from "react";
 import { type LevelSetting, type Topic, normalizeLevel } from "./content";
+import { tourActive } from "./tour";
 
 export interface QuizResult {
   question_id: string;
@@ -19,6 +20,15 @@ export interface QuizEntry {
   results: QuizResult[];
 }
 
+/** What counts toward Home's progress bars. Ids only ever get added (until a reset). */
+export interface Progress {
+  quiz: string[]; // question ids answered correctly on the Quiz tab
+  cards: string[]; // flashcard ids graded Correct
+  lessonQs: string[]; // lesson question ids ("<lessonId>#<n>") answered right in Learn
+  seeded: boolean; // the quiz list has been filled from quizHistory once
+}
+export type ProgressKind = "quiz" | "cards" | "lessonQs";
+
 export interface UserData {
   level: LevelSetting | null; // null until the user picks one (the app then shows everything, as Calc 2)
   customDeck: string[] | null; // null = never saved, so the first Custom click opens the picker
@@ -26,6 +36,7 @@ export interface UserData {
   quizHistory: QuizEntry[];
   lastLesson: string | null;
   tourSeen: boolean;
+  progress: Progress;
   updatedAt: string; // newest change, used when merging guest data into an account
 }
 
@@ -39,6 +50,7 @@ export const EMPTY: UserData = {
   quizHistory: [],
   lastLesson: null,
   tourSeen: false,
+  progress: { quiz: [], cards: [], lessonQs: [], seeded: true }, // nothing to backfill; clean() checks the saved value
   updatedAt: new Date(0).toISOString(),
 };
 
@@ -47,11 +59,22 @@ export interface Remote {
   push(change: Partial<UserData>, data: UserData): void;
 }
 
+const correctIds = (entries: QuizEntry[]) => entries.flatMap((q) => q.results.filter((r) => r.correct).map((r) => r.question_id));
+const union = (a: string[], b: Iterable<string>) => [...new Set([...a, ...b])];
+
+/** Missing fields filled in; the quiz list starts from past quizzes' correct answers. */
+export function cleanProgress(p: Partial<Progress> | null | undefined, history: QuizEntry[]): Progress {
+  const out: Progress = { quiz: p?.quiz ?? [], cards: p?.cards ?? [], lessonQs: p?.lessonQs ?? [], seeded: !!p?.seeded };
+  if (!out.seeded) return { ...out, quiz: union(out.quiz, correctIds(history)), seeded: true };
+  return out;
+}
+
 /** Fill in missing fields and turn an old "both" level into Calc 2. */
 export function clean(d: Partial<UserData>): UserData {
   const out = { ...EMPTY, ...d };
   out.level = normalizeLevel(out.level);
-  out.quizHistory = out.quizHistory.map((q) => ({ ...q, level: normalizeLevel(q.level) ?? "calc2" }));
+  out.quizHistory = (out.quizHistory ?? []).map((q) => ({ ...q, level: normalizeLevel(q.level) ?? "calc2" }));
+  out.progress = cleanProgress(d.progress, out.quizHistory);
   return out;
 }
 
@@ -125,6 +148,23 @@ export function setLevel(level: LevelSetting) {
 
 export function saveQuiz(level: LevelSetting, units: string[], results: QuizResult[], now = new Date()): QuizEntry {
   const entry: QuizEntry = { date: now.toISOString(), level, units: [...units], results: [...results] };
-  update({ quizHistory: [...data.quizHistory, entry].slice(-HISTORY_CAP) });
+  if (tourActive()) return entry;
+  update({
+    quizHistory: [...data.quizHistory, entry].slice(-HISTORY_CAP),
+    progress: { ...data.progress, quiz: union(data.progress.quiz, correctIds([entry])) },
+  });
   return entry;
+}
+
+/** Count these ids as done (Flashcards "Correct", a lesson question answered right). */
+export function markProgress(kind: ProgressKind, ids: string[]) {
+  if (tourActive()) return;
+  const have = new Set(data.progress[kind]);
+  if (ids.every((id) => have.has(id))) return;
+  update({ progress: { ...data.progress, [kind]: union(data.progress[kind], ids) } });
+}
+
+/** Clear progress only (quiz history and cards stay); seeded so old quizzes don't refill it. */
+export function resetProgress() {
+  update({ progress: { quiz: [], cards: [], lessonQs: [], seeded: true } });
 }

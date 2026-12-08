@@ -1,12 +1,12 @@
 // Account sync. Signed out, everything lives in localStorage (userData.ts). Signed in:
 //  - the first time this device signs in to an account, its guest data is merged in
-//    (cards and quizzes unioned, the newer profile wins field by field where set);
+//    (cards, quizzes and progress unioned, the newer profile wins field by field where set);
 //  - after that the account is the truth, and is pulled again on every page load;
 //  - every local change is pushed straight after it is saved (see the Remote below).
 import type { Session } from "@supabase/supabase-js";
 import type { Topic } from "./content";
 import { supabase } from "./supabase";
-import { EMPTY, HISTORY_CAP, getUserData, replaceAll, setRemote, type QuizEntry, type UserData } from "./userData";
+import { EMPTY, HISTORY_CAP, cleanProgress, getUserData, replaceAll, setRemote, type QuizEntry, type UserData } from "./userData";
 
 const OWNER_KEY = "calc-practice/owner"; // which account the local data already belongs to
 
@@ -45,13 +45,17 @@ export function mergeGuest(local: UserData, remote: Remote3): UserData {
   for (const c of local.userCards) if (!cards.has(c.id)) cards.set(c.id, c);
   const quizzes = new Map(remote.quizzes.map((q) => [q.date, q]));
   for (const q of local.quizHistory) quizzes.set(q.date, q);
+  const quizHistory = [...quizzes.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-HISTORY_CAP);
+  const lp = local.progress, rp = cleanProgress(p?.progress, remote.quizzes);
+  const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
   return {
     level: pick("level"),
     customDeck: pick("customDeck"),
     lastLesson: pick("lastLesson"),
     tourSeen: local.tourSeen || !!p?.tourSeen,
     userCards: [...cards.values()],
-    quizHistory: [...quizzes.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-HISTORY_CAP),
+    quizHistory,
+    progress: { quiz: union(lp.quiz, rp.quiz), cards: union(lp.cards, rp.cards), lessonQs: union(lp.lessonQs, rp.lessonQs), seeded: true },
     updatedAt: localNewer ? local.updatedAt : p!.updatedAt!,
   };
 }
@@ -72,6 +76,7 @@ async function pull(userId: string): Promise<Remote3> {
       customDeck: row.custom_deck,
       lastLesson: row.last_lesson,
       tourSeen: row.tour_seen,
+      progress: row.progress ?? undefined,
       updatedAt: row.updated_at,
     },
     cards: (cards.data ?? []).map((r) => r.card as Topic),
@@ -85,6 +90,7 @@ const profileRow = (userId: string, d: UserData) => ({
   custom_deck: d.customDeck,
   last_lesson: d.lastLesson,
   tour_seen: d.tourSeen,
+  progress: d.progress,
   updated_at: d.updatedAt,
 });
 const cardRow = (userId: string, c: Topic) => ({ user_id: userId, id: c.id, card: c, updated_at: new Date().toISOString() });
@@ -110,7 +116,7 @@ function remoteFor(userId: string) {
   return {
     push(change: Partial<UserData>, d: UserData) {
       const db = supabase!;
-      if ("level" in change || "customDeck" in change || "lastLesson" in change || "tourSeen" in change)
+      if ("level" in change || "customDeck" in change || "lastLesson" in change || "tourSeen" in change || "progress" in change)
         run(db.from("profiles").upsert(profileRow(userId, d)));
       if (change.userCards) {
         const now = new Set(d.userCards.map((c) => c.id));
@@ -143,7 +149,7 @@ async function connect(session: Session | null) {
     if (owner === userId) {
       next = remote.profile
         ? { ...EMPTY, ...remote.profile, userCards: remote.cards, quizHistory: remote.quizzes.slice(-HISTORY_CAP) } as UserData
-        : getUserData();
+        : getUserData(); // replaceAll's clean() fills in progress (and backfills it once)
     } else {
       // Guest data (or another account's leftovers, which signOut clears) joins the account.
       next = owner ? mergeGuest({ ...EMPTY }, remote) : mergeGuest(getUserData(), remote);
