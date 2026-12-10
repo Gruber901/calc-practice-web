@@ -182,7 +182,10 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
    that briefly adds a page scrollbar and the whole page jumps sideways. Only when everything fits
    (shorter windows scroll anyway, so their scrollbar is always there). */
 @media (min-height: 640px) { .flash { overflow-x: visible; overflow-y: clip; } }
-.flipcard { flex: 1; min-height: 280px; perspective: 1400px; cursor: pointer; user-select: none; }
+.flipcard { flex: 1; min-height: 280px; perspective: 1400px; cursor: pointer; user-select: none; animation: card-in 0.22s ease-out; }
+/* A newly dealt card slides in on its front. */
+@keyframes card-in { from { opacity: 0; transform: translateX(28px); } }
+@media (prefers-reduced-motion: reduce) { .flipcard { animation: none; } }
 .flipcard .inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1); transform-style: preserve-3d; }
 .flipcard.back .inner { transform: rotateY(180deg); }
 .flipcard .face {

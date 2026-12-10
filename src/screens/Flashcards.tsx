@@ -63,12 +63,16 @@ export default function Flashcards() {
       lastKey.current = deckKey;
       setSession(newSession(deckCards));
       setBack(false);
+      setDeal((d) => d + 1);
       setRevealed(false);
     }
   }, [deckKey, deckCards]);
 
   const [back, setBack] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  // Bumped whenever a different card is dealt: the FlipCard remounts on its front instead of
+  // rotating back from the answer side (which showed the next card's answer mid-turn).
+  const [deal, setDeal] = useState(0);
   const card = session.queue[0];
 
   const flip = useCallback(() => {
@@ -90,6 +94,7 @@ export default function Flashcards() {
     else if (result === "almost") queue.splice(Math.min(ALMOST_GAP, queue.length), 0, first);
     setSession({ ...session, queue, missed, history: [...session.history, { queue: session.queue, missed: session.missed }] });
     setBack(false);
+    setDeal((d) => d + 1);
     setRevealed(false);
   }, [session, revealed]);
 
@@ -98,12 +103,14 @@ export default function Flashcards() {
     if (!prev) return;
     setSession({ ...session, queue: prev.queue, missed: prev.missed, history: session.history.slice(0, -1) });
     setBack(false);
+    setDeal((d) => d + 1);
     setRevealed(false);
   }, [session]);
 
   const restart = () => {
     setSession(newSession(session.topics));
     setBack(false);
+    setDeal((d) => d + 1);
     setRevealed(false);
   };
 
@@ -151,7 +158,7 @@ export default function Flashcards() {
         <span className="grow" />
         <button onClick={restart}>Restart</button>
       </div>
-      <FlipCard card={face} back={back && !!card} onFlip={flip} />
+      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} />
       <div className="row" style={{ justifyContent: "center", gap: 16 }}>
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
         <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>
