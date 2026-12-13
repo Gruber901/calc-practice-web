@@ -13,15 +13,31 @@
   --almost: #f5a524; --almost-hover: #f7b443; --almost-tint: rgba(245, 165, 36, 0.16);
   --progress: #fddc5c;
   --correct: #30a46c; --correct-hover: #3cb97c; --correct-tint: rgba(48, 164, 108, 0.16);
-  --paper: #fafaf7; --paper-box: #ffffff; --paper-rule: #e2dfd6; --paper-muted: #8c8a82;
+  --paper: #fafaf7; --paper-box: #ffffff; --paper-rule: #e2dfd6; --paper-muted: #6b6962;
   --paper-text: #1a1a1a; --paper-link: #0b4f9e; --paper-choice: #53afd4;
   --figure-ray: #2f5fb3;
   --card: #ffffff; --card-border: #d0d5dd; --card-ink: #1d2939;
-  --right-bg: #dff0d8; --right-border: #b6d7a8;
-  --wrong-bg: #f8d7da; --wrong-border: #e6a8ae;
+  --right-bg: #dff0d8; --right-border: #b6d7a8; --right-ink: #1d6b45;
+  --wrong-bg: #f8d7da; --wrong-border: #e6a8ae; --wrong-ink: #a32d2d;
   --reveal-bg: #fff3cd; --reveal-border: #e6d28a;
-  --nav-h: 56px;
+  --math-selection: #cfe3ff; --math-highlight: #eef4ff;
+  --plot-ink: #1d2939; /* text on the white graph areas, which stay white with dark pages too */
+  --nav-h: 56px; --banner-h: 0px; --tabbar-h: 0px; /* the phone tab bar's height, safe area included */
 }
+
+/* Dark pages (About → Pages: Dark): Learn, Quiz and the flashcard faces. Set on <html> by main.tsx. */
+[data-paper="dark"] {
+  --paper: #1e1f22; --paper-box: #26282c; --paper-rule: #3c3f45; --paper-muted: #a3a6ab;
+  --paper-text: #e9e7e2; --paper-link: #8fc0ff; --paper-choice: #22506a;
+  --figure-ray: #8fb6ff;
+  --card: #2a2c30; --card-border: #474a50; --card-ink: #ecebe7;
+  --right-bg: #1d3a29; --right-border: #2f6e48; --right-ink: #86dcab;
+  --wrong-bg: #45222a; --wrong-border: #7d3a45; --wrong-ink: #ffa3ab;
+  --reveal-bg: #3b3220; --reveal-border: #70602f;
+  --math-selection: #35527c; --math-highlight: #2a3550;
+}
+/* The pre-drawn figures stay light: inset pictures on a white backing. */
+[data-paper="dark"] .figure img { background: white; padding: 8px; border-radius: 8px; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
@@ -50,8 +66,20 @@ input[type="text"], input[type="email"], input:not([type]), textarea, select {
 }
 input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
 input[type="range"] { accent-color: var(--accent); }
+/* Touch screens: a finger-sized track to grab (the thumb stays the browser's). */
+@media (pointer: coarse) { input[type="range"] { height: 44px; margin: 0; } }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .hint { color: var(--text-muted); font-size: 15px; }
+
+/* --- keyboard focus --- */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="text"]:focus-visible, input[type="email"]:focus-visible, input:not([type]):focus-visible, textarea:focus-visible, select:focus-visible { outline: none; } /* their border turns accent instead */
+.main:focus { outline: none; } /* focused only by the skip link */
+.paper :focus-visible { outline-color: var(--paper-link); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--paper-link); outline-offset: 1px; }
+.flipcard:focus-visible { outline-offset: 4px; border-radius: 18px; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--accent); color: var(--on-accent); padding: 8px 14px; border-radius: 6px; font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 8px; }
 
 /* --- nav bar --- */
 .nav {
@@ -67,7 +95,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .nav a.tab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 .nav .spacer { flex: 1; }
 .nav .account { color: var(--text-muted); font-size: 15px; white-space: nowrap; }
-.main { min-height: calc(100% - var(--nav-h)); }
+.main { min-height: calc(100% - var(--nav-h)); padding-bottom: var(--tabbar-h); }
+/* A card sliding in (or bulging mid-flip) must not widen the page: phone browsers would zoom out to fit it. */
+.main { overflow-x: clip; }
 
 /* --- search --- */
 .search { position: relative; }
@@ -83,7 +113,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .search .hit .kind { float: right; color: var(--text-muted); font-size: 12px; }
 
 /* --- paper pages: Learn and Quiz --- */
-.paper { background: var(--paper); color: var(--paper-text); min-height: calc(100vh - var(--nav-h)); }
+.paper { background: var(--paper); color: var(--paper-text); min-height: calc(100vh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); min-height: calc(100dvh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); }
 .page { max-width: 820px; margin: 0 auto; padding: 32px 48px 64px; display: flex; flex-direction: column; gap: 26px; font-size: 20px; }
 .page h1 { font-size: 26px; margin: 0; }
 .page h2.lesson-heading { font-size: 22px; margin: 18px 0 0; padding-bottom: 4px; border-bottom: 2px solid var(--paper-rule); }
@@ -98,6 +128,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .page button.link { background: none; border: none; padding: 0; font-size: 18px; }
 .page textarea { background: var(--card); color: var(--card-ink); border-color: var(--paper-rule); }
 .card-box { background: var(--paper-box); border: 1px solid var(--paper-rule); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+/* Live regions stay in the page (so screen readers hear what appears in them); empty, they take no gap. */
+.card-box > [aria-live]:empty { margin-top: -10px; }
+.card-box > .live { display: flex; flex-direction: column; gap: 10px; }
 .see-it { font-size: 18px; }
 /* "Ask AI" button and its ChatGPT / Claude dialog (components/AskAIDialog.tsx) */
 button.ask-ai {
@@ -135,7 +168,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .grow { flex: 1; }
 
 /* --- Learn layout --- */
-.learn { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - var(--nav-h)); }
+.learn { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); height: calc(100dvh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); }
 .learn .sidebar { overflow: auto; border-right: 1px solid var(--border); padding: 10px 6px; font-size: 16px; }
 .learn .content { overflow: auto; }
 .tree { list-style: none; margin: 0; padding-left: 14px; }
@@ -177,7 +210,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .continue { align-self: flex-start; padding: 12px 22px !important; }
 
 /* --- Flashcards --- */
-.flash { max-width: 980px; margin: 0 auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 14px; height: calc(100vh - var(--nav-h)); }
+.flash { max-width: 980px; margin: 0 auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 14px; height: calc(100vh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); height: calc(100dvh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); }
 /* Mid-flip, the card's perspective makes it bulge past the bottom of the window; without a clip
    that briefly adds a page scrollbar and the whole page jumps sideways. Only when everything fits
    (shorter windows scroll anyway, so their scrollbar is always there). */
@@ -191,14 +224,31 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .flipcard .face {
   position: absolute; inset: 0; backface-visibility: hidden; background: var(--card); color: var(--card-ink);
   border: 2px solid var(--card-border); border-radius: 18px; padding: 32px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center; gap: 18px; overflow: auto;
+  text-align: center; overflow: auto;
 }
+/* Centered while it fits; when taller than the face it starts at the top and scrolls (a centered
+   flex column would push the top out of reach instead). */
+.flipcard .face-body { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
 .flipcard .face.backface { transform: rotateY(180deg); }
 .flipcard .front-text { font-size: 30px; font-weight: 700; white-space: pre-line; }
-.flipcard .big-math { font-size: 34px; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.flipcard .big-math { font-size: 34px; max-width: 100%; overflow-x: auto; overflow-y: visible; }
+.flipcard .fit-line { display: block; }
+.flipcard .fit-line.wrap .katex-display > .katex { white-space: normal; } /* KaTeX can break between its .katex-base chunks */
+.flipcard .fit-line.wrap .katex-base { margin: 0.12em 0; }
 .flipcard .answer-text { font-size: 30px; font-weight: 700; }
 .flipcard .note { font-size: 20px; color: var(--card-ink); white-space: pre-line; }
 .grade { min-width: 110px; min-height: 48px; border-radius: 8px; }
+.grade-row { justify-content: center; gap: 16px; }
+/* Touch screens have no keyboard shortcuts to show. */
+@media (pointer: coarse) { .shortcut-hint { display: none; } }
+@media (max-width: 560px) {
+  .flipcard .face { padding: 16px; }
+  .flipcard .big-math { font-size: 26px; }
+  .flipcard .front-text, .flipcard .answer-text { font-size: 24px; }
+  .flipcard .note { font-size: 17px; }
+  .grade-row { gap: 6px; flex-wrap: nowrap; }
+  .grade-row .grade { min-width: 0; flex: 1; padding: 6px 4px; font-size: 15px; }
+}
 .grade.incorrect { background: var(--incorrect-tint); color: var(--incorrect-hover); border-color: var(--incorrect); }
 .grade.incorrect:hover:not(:disabled) { background: var(--incorrect); color: white; }
 .grade.almost { background: var(--almost-tint); color: var(--almost-hover); border-color: var(--almost); }
@@ -234,7 +284,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .graph-card .thumb img { max-width: 100%; max-height: 100%; }
 .graph-card h3 { margin: 12px; font-size: 19px; }
 .graph-card .tag { color: var(--text-muted); font-size: 13px; margin-left: 6px; font-weight: 400; }
-.graph-view { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - var(--nav-h)); }
+.graph-view { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); height: calc(100dvh - var(--nav-h) - var(--tabbar-h) - var(--banner-h)); }
 .graph-panel { padding: 16px; border-right: 1px solid var(--border); overflow: auto; display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
 .graph-panel h2 { font-size: 20px; margin: 0; }
 .graph-panel label { display: flex; flex-direction: column; gap: 4px; }
@@ -252,7 +302,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
   .search .results { width: min(420px, 92vw); }
   .learn { grid-template-columns: 1fr; }
   .learn .sidebar { display: none; }
-  .learn.show-sidebar .sidebar { display: block; position: fixed; inset: var(--nav-h) 20% 0 0; background: var(--bg); z-index: 15; }
+  .learn.show-sidebar .sidebar { display: block; position: fixed; inset: var(--nav-h) 20% var(--tabbar-h) 0; background: var(--bg); z-index: 15; }
   .sidebar-toggle { display: inline-block; position: sticky; top: 8px; margin: 8px; z-index: 5; }
   .page { padding: 20px 18px 48px; font-size: 18px; }
   .graph-view { grid-template-columns: 1fr; height: auto; }
@@ -265,9 +315,29 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .card-box.review { border-left: 4px solid var(--paper-rule); }
 .card-box.review.right { border-left-color: var(--correct); }
 .card-box.review.wrong { border-left-color: var(--incorrect); }
+/* A long choice keeps its width; the mark moves under it instead of squeezing it. */
+.card-box.review .choice { flex-wrap: wrap; }
+.card-box.review .choice .mark { font-size: 16px; margin-left: auto; white-space: nowrap; }
 .verdict { font-size: 16px; font-weight: 600; padding: 2px 10px; border-radius: 10px; }
-.verdict.right { color: #1d6b45; background: var(--right-bg); }
-.verdict.wrong { color: #a32d2d; background: var(--wrong-bg); }
+.verdict.right { color: var(--right-ink); background: var(--right-bg); }
+.verdict.wrong { color: var(--wrong-ink); background: var(--wrong-bg); }
+
+/* --- typed answers (MathLive) and worked steps --- */
+.math-answer math-field {
+  display: block; width: 100%; font-size: 24px; padding: 6px 10px;
+  border: 1px solid var(--card-border); border-radius: 6px; background: var(--card); color: var(--card-ink);
+  --caret-color: var(--figure-ray); --selection-background-color: var(--math-selection); --contains-highlight-background-color: var(--math-highlight);
+}
+.math-answer math-field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.math-answer.locked math-field { background: var(--paper); }
+.math-answer math-field::part(menu-toggle) { display: none; }
+.typed-answer { gap: 10px; font-size: 18px; }
+.typed-answer .katex { font-size: 1.15em; }
+.steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 10px; }
+.steps .step-topic { margin-left: 8px; font-size: 15px; white-space: nowrap; }
+.steps .step-math { overflow-x: auto; overflow-y: hidden; }
+.steps .step-math .katex-display { margin: 4px 0; text-align: left; }
+.steps .step-math .katex-display > .katex { text-align: left; }
 .page progress { appearance: none; height: 16px; border: 1px solid var(--paper-rule); border-radius: 6px; background: var(--card); overflow: hidden; }
 .page progress::-webkit-progress-bar { background: var(--card); }
 .page progress::-webkit-progress-value { background: var(--correct); border-radius: 5px; }
@@ -275,7 +345,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .page input[type="checkbox"], .page input[type="radio"] { width: 18px; height: 18px; accent-color: var(--figure-ray); }
 .graph-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .graph-right .graph-plot { flex: 1; }
-.graph-below { background: white; color: var(--card-ink); padding: 6px 12px 10px; overflow-x: auto; border-top: 1px solid var(--card-border); }
+.graph-below { background: white; color: var(--plot-ink); padding: 6px 12px 10px; overflow-x: auto; border-top: 1px solid var(--card-border); }
 .tex-line { font-size: 18px; text-align: center; }
 .graph-panel select { width: 100%; }
 .graph-panel .back { align-self: flex-start; }
@@ -334,7 +404,7 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 
 /* --- Installed app --- */
 .update-toast {
-  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60;
+  position: fixed; left: 50%; bottom: calc(20px + var(--tabbar-h)); transform: translateX(-50%); z-index: 60;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
   background: var(--surface); border: 1px solid var(--accent); border-radius: 10px;
   padding: 10px 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); max-width: calc(100% - 24px);
@@ -342,3 +412,42 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .install-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .graph-failed { max-width: 560px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .graph-failed p { margin: 0; }
+/* --- phones: slim top bar + bottom tab bar --- */
+.tabbar, .nav .phone-only { display: none; }
+.icon-button { background: none; border: none; color: var(--text-nav); padding: 8px; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.icon-button:hover:not(:disabled) { background: none; color: var(--text); }
+.icon-button svg { fill: currentColor; }
+.icon-button svg[fill="none"] { fill: none; }
+.more-menu { position: relative; }
+.menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px; min-width: 220px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+.menu-pop[hidden] { display: none; }
+.menu-pop > button { background: none; border: none; text-align: left; padding: 12px 12px; border-radius: 6px; }
+.menu-pop > button:hover:not(:disabled), .menu-pop > button:focus-visible { background: var(--nav-hover); }
+.menu-pop .menu-note { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 15px; overflow-wrap: anywhere; }
+.search-overlay { position: absolute; inset: 0; z-index: 30; background: var(--nav-bg); display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+.search-overlay input { flex: 1; width: auto; min-width: 0; font-size: 16px; padding: 8px 10px; }
+.search-overlay .search-close { background: none; border: none; color: var(--accent); padding: 8px 4px; }
+.search-overlay .results { left: 6px; right: 6px; width: auto; max-height: calc(100vh - var(--nav-h) - var(--tabbar-h) - 16px); max-height: calc(100dvh - var(--nav-h) - var(--tabbar-h) - 16px); }
+.search-overlay .hit { padding: 10px 10px; }
+@media (max-width: 700px) {
+  :root { --tabbar-h: calc(56px + env(safe-area-inset-bottom)); }
+  .nav { gap: 4px; padding: 0 4px 0 14px; overflow: visible; }
+  .nav .brand { display: inline; }
+  .nav a.tab, .nav > .search:not(.search-overlay), .nav > .nav-link, .nav > .account-button, .nav > .account-menu { display: none; }
+  .nav .phone-only { display: grid; }
+  .tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--tabbar-h);
+    padding-bottom: env(safe-area-inset-bottom); background: var(--nav-bg); border-top: 1px solid var(--border);
+  }
+  .tabbar a {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--text-muted); text-decoration: none; font-size: 12px; min-height: 48px;
+  }
+  .tabbar a.active { color: var(--accent); font-weight: 600; }
+}
+
+/* --- first visit: level banner --- */
+.level-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 8px 10px 8px 18px; background: var(--surface-muted); border-bottom: 1px solid var(--border); }
+.level-banner .hint { margin-left: 6px; }
+.level-banner .icon-button { min-width: 40px; min-height: 40px; }
+@media (max-width: 700px) { .level-banner { padding-left: 12px; } .level-banner .grow { flex-basis: 100%; } .level-banner .hint { display: none; } .level-banner .icon-button { margin-left: auto; } }

@@ -16,7 +16,8 @@ export function hitPath(hit: SearchHit): string {
   }
 }
 
-export default function SearchBar() {
+/** The nav-bar box, or with `overlay` the phone's full-width search (focused at once, closed by `onClose`). */
+export default function SearchBar({ overlay = false, onClose }: { overlay?: boolean; onClose?: () => void }) {
   const index = useMemo(() => buildIndex(store(), GRAPHS), []);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -27,6 +28,7 @@ export default function SearchBar() {
   const hits = useMemo(() => search(query, index), [query, index]);
 
   useEffect(() => {
+    if (overlay) { input.current?.focus(); return; } // the nav-bar copy owns Ctrl+K
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -36,34 +38,37 @@ export default function SearchBar() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [overlay]);
 
   const go = (hit: SearchHit) => {
     navigate(hitPath(hit));
     setQuery("");
     setOpen(false);
     input.current?.blur();
+    onClose?.();
   };
 
   return (
-    <div className="search" data-tour="search">
+    <div className={overlay ? "search search-overlay" : "search"} data-tour={overlay ? undefined : "search"}>
       <input
         ref={input}
         type="text"
-        placeholder="Search (Ctrl+K)"
+        placeholder={overlay ? "Search lessons, rules, graphs" : "Search (Ctrl+K)"}
         aria-label="Search"
         value={query}
         onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
+        enterKeyHint="search"
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
           else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
           else if (e.key === "Enter" && hits[active]) go(hits[active]);
-          else if (e.key === "Escape") { setQuery(""); input.current?.blur(); }
+          else if (e.key === "Escape") { setQuery(""); input.current?.blur(); onClose?.(); }
         }}
       />
-      {open && query.trim() && (
+      {overlay && <button className="search-close" onClick={onClose} aria-label="Close search">Cancel</button>}
+      {(open || overlay) && query.trim() && (
         <div className="results" role="listbox">
           {hits.length === 0 && <div className="hint" style={{ padding: 8 }}>No matches</div>}
           {hits.map((h, i) => (

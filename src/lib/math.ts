@@ -50,3 +50,10 @@ export function texError(tex: string): string | null {
     return (e as Error).message.replace(/^KaTeX parse error:\s*/, "");
   }
 }
+
+/** Lets a line break between the words of its `\mathrm{…}` text (KaTeX can't break inside a group).
+ *  It renders exactly the same otherwise. */
+export function breakableText(tex: string): string {
+  return tex.replace(/\\mathrm\{([^{}]*)\}/g, (whole, text: string) =>
+    text.includes("\\ ") ? text.split("\\ ").map((w) => `\\mathrm{${w}}`).join("\\ \\allowbreak") : whole);
+}

@@ -7,7 +7,8 @@
  "approximation/8": {
   "file": "052efcd9a580f578.png",
   "w": 425,
-  "h": 274
+  "h": 274,
+  "alt": "The line y = x from x = 0 to 4, with two rectangles of width 2 whose heights come from the right endpoint of each slice."
  },
  "approximation/12": {
   "file": "ee678d4b2e73d962.png",
@@ -317,12 +318,14 @@
  "trig-foundations/36": {
   "file": "f64235c0ded110b3.png",
   "w": 197,
-  "h": 80
+  "h": 80,
+  "alt": "A right triangle with angle θ at the bottom left, the side opposite θ labeled 7 and the hypotenuse labeled 25."
  },
  "trig-foundations/38": {
   "file": "9052b0248e431875.png",
   "w": 226,
-  "h": 193
+  "h": 193,
+  "alt": "A right triangle with angle θ at the bottom left, the side next to θ labeled 4 and the side opposite θ labeled 3."
  },
  "trig-foundations/40": {
   "file": "a162dbbc6b3157d2.png",
@@ -337,12 +340,14 @@
  "trig-foundations/51": {
   "file": "694ad11f3ebef344.png",
   "w": 232,
-  "h": 243
+  "h": 243,
+  "alt": "An isosceles right triangle with both legs labeled 6 and the hypotenuse labeled with a question mark."
  },
  "trig-foundations/52": {
   "file": "b3e0a5e3d3a67d79.png",
   "w": 220,
-  "h": 159
+  "h": 159,
+  "alt": "A 30-60-90 right triangle: the 30° angle at the bottom left, the 60° angle at the top, the short side opposite 30° labeled 4 and the other leg labeled with a question mark."
  },
  "trig-foundations/55": {
   "file": "e91afde150b37546.png",
@@ -357,7 +362,8 @@
  "trig-foundations/57": {
   "file": "cd775901523401e7.png",
   "w": 148,
-  "h": 204
+  "h": 204,
+  "alt": "A ladder as the hypotenuse of a right triangle, labeled 10 ft, making a 60° angle with the ground; the height up the wall is labeled with a question mark."
  },
  "trig-unit-circle/5": {
   "file": "f3855e8a08ebec17.png",
@@ -372,7 +378,8 @@
  "trig-unit-circle/9": {
   "file": "24f133a69dd32ed1.png",
   "w": 320,
-  "h": 286
+  "h": 286,
+  "alt": "The unit circle with an angle θ in the second quadrant whose terminal side meets the circle at the point (−0.6, 0.8)."
  },
  "trig-unit-circle/21": {
   "file": "af5a6664e1c9f504.png",

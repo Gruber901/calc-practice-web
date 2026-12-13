@@ -1,6 +1,7 @@
 // Quiz questions, quiz building, grading and weak topics.
 import { type ContentStore, type FigureImage, type LevelSetting, type Topic, levelIncludes, NON_CARD_SOURCES, store } from "./content";
 import type { QuizEntry, QuizResult } from "./userData";
+import type { CheckOptions, Verdict } from "./check";
 
 export const LENGTHS = [5, 10, 20];
 export const CARD_CHOICES = 4;
@@ -9,19 +10,35 @@ export const WEAK_MIN_ATTEMPTS = 3;
 export const WEAK_SHARE = 0.3;
 export const UNIT_KEY = "unit:";
 
+/** One line of a worked solution: the math, the rule used (text with $math$), its card. */
+export interface Step {
+  latex: string;
+  rule: string;
+  topicId?: string;
+}
+
 export interface Question {
-  id: string;
+  id: string; // generated problems: "gen:<kind>:<seed>"
   unit: string;
   level: string;
   prompt: string; // text with $math$
+  kind?: "choice" | "expr"; // "expr": the user types the answer (choices is empty, answer -1)
   choices: string[]; // texts with $math$
   answer: number; // index into choices
+  expr?: CheckOptions & { answer: string }; // the answer as LaTeX, and how to compare
+  steps?: Step[]; // a worked solution (generated problems)
   feedback: string;
-  source: "lesson" | "card";
+  source: "lesson" | "card" | "generated";
   topicIds: string[];
   lessonId: string | null;
   figure?: FigureImage;
 }
+
+/** A choice index, typed LaTeX (free response), or nothing yet. */
+export type Answer = number | string | null;
+
+export const isExpr = (q: Question) => q.kind === "expr";
+export const GENERATED_PREFIX = "gen:";
 
 export type Rng = () => number;
 
@@ -100,6 +117,7 @@ export function allQuestions(content: ContentStore = store(), rng: Rng = Math.ra
 }
 
 export function shuffleChoices(q: Question, rng: Rng = Math.random): Question {
+  if (!q.choices.length) return q;
   const order = shuffle(q.choices.map((_, i) => i), rng);
   return { ...q, choices: order.map((i) => q.choices[i]), answer: order.indexOf(q.answer) };
 }
@@ -158,8 +176,34 @@ export function reshuffle(questions: Question[], rng: Rng = Math.random): Questi
 }
 
 // --- grading ---
-export function grade(questions: Question[], answers: (number | null)[]): QuizResult[] {
-  return questions.map((q, i) => ({ question_id: q.id, topic_ids: [...q.topicIds], unit: q.unit, correct: answers[i] === q.answer }));
+/**
+ * Free-response verdicts (null for choice questions and blank answers). The checker and its
+ * math engine are loaded only when there is something to check.
+ */
+export async function checkAnswers(questions: Question[], answers: Answer[]): Promise<(Verdict | null)[]> {
+  if (!questions.some((q, i) => isExpr(q) && typeof answers[i] === "string" && answers[i])) return questions.map(() => null);
+  const { equivalent } = await import("./check");
+  return questions.map((q, i) => {
+    const a = answers[i];
+    if (!isExpr(q) || typeof a !== "string" || !a.trim() || !q.expr) return null;
+    try {
+      return equivalent(a, q.expr.answer, q.expr);
+    } catch (e) {
+      console.error(`Can't check ${q.id}`, e); // a generator bug (tests/generate.test.ts should catch these)
+      return "wrong";
+    }
+  });
+}
+
+export function isCorrect(q: Question, answer: Answer, verdict?: Verdict | null): boolean {
+  return isExpr(q) ? verdict === "right" : answer === q.answer;
+}
+
+/** Results for the quiz history; `verdicts` from `checkAnswers` for free-response questions. */
+export function grade(questions: Question[], answers: Answer[], verdicts: (Verdict | null)[] = []): QuizResult[] {
+  return questions.map((q, i) => ({
+    question_id: q.id, topic_ids: [...q.topicIds], unit: q.unit, correct: isCorrect(q, answers[i], verdicts[i]),
+  }));
 }
 
 export function unitScores(results: QuizResult[]): Map<string, [number, number]> {

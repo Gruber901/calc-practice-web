@@ -1,7 +1,7 @@
 // "Ask AI" prompts: the student picks ChatGPT or Claude (components/AskAIDialog.tsx) and that site opens
 // in a new tab with the prompt already written. Nothing is sent from this site; it's only a link.
 import { levelLabel, store } from "./content";
-import type { Question } from "./quiz";
+import { type Answer, type Question, isExpr } from "./quiz";
 
 const SITE = "the Calculus Practice website";
 
@@ -36,8 +36,24 @@ export function anotherExamplePrompt(lessonId: string): string {
 }
 
 /** Prompt asking why a quiz answer was wrong (or how to solve it, if it wasn't answered). */
-export function explainMistakePrompt(q: Question, answer: number | null): string {
+export function explainMistakePrompt(q: Question, answer: Answer): string {
   const letter = (i: number) => String.fromCharCode(65 + i);
+  if (isExpr(q)) {
+    const typed = typeof answer === "string" && answer.trim() ? answer : null;
+    return [
+      `I'm practicing calculus on ${SITE}${q.lessonId && store().lessonExists(q.lessonId) ? ` (${lessonPlace(q.lessonId)})` : ""}.`,
+      "",
+      `Problem: ${q.prompt}`,
+      "",
+      typed ? `My answer (LaTeX): ${typed}` : "I didn't answer it.",
+      `The correct answer is: ${q.expr?.answer}`,
+      "",
+      typed
+        ? "Explain what's wrong with my answer (what mistake would lead to it) and how to get the correct one, step by step."
+        : "Walk me through how to solve it step by step.",
+    ].join("\n");
+  }
+  const chosen = typeof answer === "number" ? answer : null;
   const lines = [
     `I'm taking a calculus quiz on ${SITE}${q.lessonId && store().lessonExists(q.lessonId) ? ` (${lessonPlace(q.lessonId)})` : ""}.`,
     "",
@@ -45,12 +61,12 @@ export function explainMistakePrompt(q: Question, answer: number | null): string
     ...(q.figure ? ["(The question has a figure I can't show you.)"] : []),
     ...q.choices.map((c, i) => `${letter(i)}. ${c}`),
     "",
-    answer === null ? "I didn't answer it." : `I answered ${letter(answer)}.`,
+    chosen === null ? "I didn't answer it." : `I answered ${letter(chosen)}.`,
     `The correct answer is ${letter(q.answer)}.`,
     "",
-    answer === null
+    chosen === null
       ? "Walk me through how to solve it step by step."
-      : `Explain why ${letter(answer)} is wrong (what mistake would lead to it) and how to get ${letter(q.answer)}, step by step.`,
+      : `Explain why ${letter(chosen)} is wrong (what mistake would lead to it) and how to get ${letter(q.answer)}, step by step.`,
   ];
   return lines.join("\n");
 }

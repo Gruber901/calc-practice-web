@@ -3,7 +3,7 @@
 //  - "Report an error or give feedback" under a quiz question: one Message answer.
 // Browsers can't read Google's reply (no CORS), so a post is fire-and-forget; anything that
 // fails to leave is kept in an outbox in localStorage and retried on the next visit.
-import type { Question } from "./quiz";
+import { type Answer, type Question, isExpr } from "./quiz";
 
 export const APP_VERSION = "web-0.1.0";
 export const APP_TITLE = "Calculus Practice";
@@ -59,14 +59,15 @@ export function buildPayload(report: Report, entries: Record<string, string>): U
   return body;
 }
 
-export function quizQuestionReport(q: Question, note: string, chosen: number | null): Report {
-  const letter = (i: number | null) => (i === null ? "none" : `${String.fromCharCode(65 + i)}. ${q.choices[i]}`);
+export function quizQuestionReport(q: Question, note: string, chosen: Answer): Report {
+  const letter = (i: Answer) =>
+    i === null || i === "" ? "none" : typeof i === "string" ? i : `${String.fromCharCode(65 + i)}. ${q.choices[i]}`;
   const lines = [
     note.trim(), "", "---",
-    `Quiz question ${q.id} (${q.unit}, ${q.level})`,
+    `Quiz question ${q.id} (${q.unit}, ${q.level})`, // a generated id rebuilds the problem (generate/index.ts fromId)
     `Question: ${q.prompt}`,
     ...q.choices.map((c, i) => `${String.fromCharCode(65 + i)}. ${c}`),
-    `Correct answer: ${letter(q.answer)}`,
+    `Correct answer: ${isExpr(q) ? q.expr?.answer : letter(q.answer)}`,
     `User's answer: ${letter(chosen)}`,
     `v${APP_VERSION}`,
   ];

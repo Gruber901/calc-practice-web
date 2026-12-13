@@ -243,7 +243,7 @@ export default function Learn() {
         <TreeNodes nodes={content.outline} current={lessonId ?? ""} dimmed={false} level={level} onPick={() => setShowSidebar(false)} />
       </nav>
       <div className="content paper" ref={scroller}>
-        <button className="sidebar-toggle" onClick={() => setShowSidebar(!showSidebar)}>☰ Lessons</button>
+        <button className="sidebar-toggle" data-tour="sidebar" aria-expanded={showSidebar} onClick={() => setShowSidebar(!showSidebar)}>☰ Lessons</button>
         {lessonId ? <LessonPage key={lessonId} lessonId={lessonId} /> : <OrphanTopicPage topicId={topicId!} />}
       </div>
     </div>

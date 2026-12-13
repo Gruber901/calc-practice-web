@@ -6,7 +6,9 @@ import "./styles/theme.css";
 import App from "./App";
 import { startSync } from "./lib/sync";
 import "./lib/install"; // listen for the browser's install offer from the start
+import { applyPrefs } from "./lib/prefs";
 
+applyPrefs(); // dark pages, before anything is drawn
 startSync();
 
 createRoot(document.getElementById("root")!).render(

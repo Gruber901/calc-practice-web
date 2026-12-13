@@ -49,7 +49,7 @@ export function QuestionBlock({ data, number, figure, onCorrect }: {
         })}
       </div>
       <div><button disabled={chosen === null || locked} onClick={check}>Submit</button></div>
-      {state && <Rich className={`feedback ${state}`} text={text} />}
+      <div aria-live="polite">{state && <Rich className={`feedback ${state}`} text={text} />}</div>
     </div>
   );
 }

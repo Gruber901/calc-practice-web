@@ -35,7 +35,8 @@ export default defineConfig({
       workbox: {
         // KaTeX ships each font three ways; browsers that run service workers all use woff2.
         globPatterns: ["index.html", "[lg]/*/index.html", "**/*.{js,css,woff2}", "assets/OpenSans-*.ttf", "icon.png", "pwa-*.png"],
-        globIgnores: ["**/plotly-*.js"], // Plotly (~4.6 MB): cached the first time a graph opens
+        // Plotly (~4.6 MB) and the typed-answer box with its checker: cached on first use.
+        globIgnores: ["**/plotly-*.js", "**/mathlive-*.js"],
         navigateFallback: "index.html",
         // Real files Google and others fetch directly: never answer them with the app.
         // The preview pages are pages of their own (precached above), never the app.
@@ -48,6 +49,11 @@ export default defineConfig({
             options: { cacheName: "plotly", expiration: { maxEntries: 2 } },
           },
           {
+            urlPattern: /\/assets\/mathlive-[^/]+\.js$/,
+            handler: "CacheFirst", // named by content, like Plotly
+            options: { cacheName: "mathlive", expiration: { maxEntries: 4 } },
+          },
+          {
             urlPattern: /\/(figures|thumbnails)\/[^/]+\.png$/,
             handler: "StaleWhileRevalidate",
             options: { cacheName: "images", expiration: { maxEntries: 200 } },
@@ -57,7 +63,19 @@ export default defineConfig({
     }),
   ],
   // Plotly in a chunk of its own, so its file name (and the offline copy of it) only changes
-  // when the Plotly package does, not with every edit to our graph code.
-  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: "plotly", test: /plotly\.js-dist-min/ }] } } } },
+  // when the Plotly package does, not with every edit to our graph code. Likewise MathLive and
+  // the Compute Engine (typed answers, loaded only by a "Type your answer" quiz).
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "plotly", test: /plotly\.js-dist-min/ },
+            { name: "mathlive", test: /node_modules[\\/](mathlive|@cortex-js|@arnog|complex\.js)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: { environment: "node" },
 });
