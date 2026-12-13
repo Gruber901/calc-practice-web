@@ -231,9 +231,12 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 /* After a swipe, the empty card space flashes the grade's colour while the next card fades in over it. */
 .card-slot { flex: 1; min-height: 280px; display: flex; position: relative; }
 .card-slot .flipcard { position: relative; z-index: 1; }
-.card-flash { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; animation: card-flash 0.5s ease-out forwards; }
-.card-flash.right { background: rgba(48, 164, 108, 0.45); box-shadow: 0 0 24px rgba(48, 164, 108, 0.5); }
-.card-flash.left { background: rgba(229, 72, 77, 0.45); box-shadow: 0 0 24px rgba(229, 72, 77, 0.5); }
+/* While dragging, the space the card uncovers is tinted the same way (.swipe-tint, faded in by useSwipe). */
+.card-flash, .swipe-tint { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; }
+.card-flash { animation: card-flash 0.5s ease-out forwards; }
+.swipe-tint { opacity: 0; }
+.card-flash.right, .swipe-tint[data-dir="right"] { background: rgba(48, 164, 108, 0.45); box-shadow: 0 0 24px rgba(48, 164, 108, 0.5); }
+.card-flash.left, .swipe-tint[data-dir="left"] { background: rgba(229, 72, 77, 0.45); box-shadow: 0 0 24px rgba(229, 72, 77, 0.5); }
 @keyframes card-flash { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .card-flash { animation-duration: 0.3s; } }
 @media (prefers-reduced-motion: reduce) { .flipcard { animation: none; } }
