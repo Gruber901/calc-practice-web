@@ -29,7 +29,7 @@ export function Figure({ image }: { image?: FigureImage }) {
   if (!image) return null;
   return (
     <div className="figure">
-      <img src={`./figures/${image.file}`} width={image.w} height={image.h} alt="" loading="lazy" />
+      <img src={`./figures/${image.file}`} width={image.w} height={image.h} alt={image.alt ?? ""} loading="lazy" />
     </div>
   );
 }

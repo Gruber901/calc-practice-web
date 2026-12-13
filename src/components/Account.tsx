@@ -1,10 +1,18 @@
 // Sign-in button in the nav bar and its dialog. Hidden entirely when the site was built
 // without a Supabase project, so a guest-only build has no dead button.
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useDialogFocus } from "../lib/useDialogFocus";
+import { createPortal } from "react-dom";
 import { redirectUrl, supabase } from "../lib/supabase";
 import { getStatus, signOut, subscribeStatus } from "../lib/sync";
 
 function SignInDialog({ onClose }: { onClose: () => void }) {
+  const dialog = useDialogFocus();
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [onClose]);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +30,7 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="signin-heading" style={{ width: "min(440px, 100%)" }}>
+      <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-labelledby="signin-heading" style={{ width: "min(440px, 100%)" }}>
         <h2 id="signin-heading">Sign in</h2>
         <div className="hint">
           Optional. Signing in keeps your level, Custom deck, your own cards and quiz history in sync across devices. Anything you
@@ -79,5 +87,29 @@ export default function AccountButton() {
         </div>
       )}
     </div>
+  );
+}
+
+/** The account entries in the phone's More menu: Sign in, or the email, sync state and Sign out.
+ *  The sign-in dialog is portalled, so it stays open after the menu closes. */
+export function AccountMenuItems({ onPick }: { onPick: () => void }) {
+  const status = useSyncExternalStore(subscribeStatus, getStatus, getStatus);
+  const [dialog, setDialog] = useState(false);
+  if (!supabase) return null;
+  if (!status.user)
+    return (
+      <>
+        <button role="menuitem" onClick={() => { onPick(); setDialog(true); }}>Sign in</button>
+        {dialog && createPortal(<SignInDialog onClose={() => setDialog(false)} />, document.body)}
+      </>
+    );
+  return (
+    <>
+      <div className="menu-note">
+        <strong>{status.user.email ?? "Account"}</strong>
+        <div className={status.error ? "error-text" : "hint"}>{status.syncing ? "Syncing…" : status.error ?? "Synced to your account"}</div>
+      </div>
+      <button role="menuitem" onClick={() => { onPick(); signOut(); }}>Sign out</button>
+    </>
   );
 }

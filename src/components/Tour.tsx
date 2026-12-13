@@ -19,6 +19,7 @@ interface Step {
   target: string | null; // data-tour value; every element with it gets a hole
   title: string;
   text: string;
+  phoneText?: string; // when the step names a place that looks different on phones
   dialog?: "picker" | "editor";
   prepare?: () => void; // runs once the target is on screen
 }
@@ -46,11 +47,13 @@ export const STEPS: Step[] = [
   { path: "/", target: "continue", title: "Pick up where you left off",
     text: "This button reopens the last lesson you read. Before you've opened one, it starts you at the first lesson." },
   { path: "/learn", target: "sidebar", title: "Lessons",
-    text: "Learn has short lessons with worked examples and practice questions. Units outside your level are dimmed and listed last." },
+    text: "Learn has short lessons with worked examples and practice questions. Units outside your level are dimmed and listed last.",
+    phoneText: "Learn has short lessons with worked examples and practice questions. Tap ☰ Lessons to see them all; units outside your level are dimmed and listed last." },
   { path: () => `/learn/${tourLesson()}`, target: "see-it", title: "See it in a graph",
     text: "When a lesson has an interactive graph, a link to it sits right under the title. Back on the graph returns you to the lesson." },
   { path: "/flashcards", target: "decks", title: "Flashcard decks",
-    text: "Practice the rules by deck: derivatives, integrals, trig, series or all of them. Space flips a card, then grade yourself Incorrect, Almost or Correct; missed cards come back." },
+    text: "Practice the rules by deck: derivatives, integrals, trig, series or all of them. Space flips a card, then grade yourself Incorrect, Almost or Correct; missed cards come back.",
+    phoneText: "Practice the rules by deck: derivatives, integrals, trig, series or all of them. Tap a card to flip it, then grade yourself Incorrect, Almost or Correct; missed cards come back." },
   { path: "/flashcards", target: "custom", title: "Your own deck",
     text: "Custom plays only the cards you choose. Clicking it the first time (or Edit… next to it later) opens the picker. Let's look inside." },
   { path: "/flashcards", target: "picker-tree", dialog: "picker", title: "Pick your cards",
@@ -66,12 +69,24 @@ export const STEPS: Step[] = [
   { path: "/graphs", target: "gallery", title: "Graphs",
     text: "Interactive graphs: drag points and move sliders to watch the ideas change. Each one links back to its lesson with Learn more." },
   { path: "/", target: "search", title: "Search everything",
-    text: "Find any lesson, section, rule or graph. Press Ctrl+K on any screen to jump here." },
+    text: "Find any lesson, section, rule or graph. Press Ctrl+K on any screen to jump here.",
+    phoneText: "Tap the magnifier on any screen to find a lesson, section, rule or graph." },
   { path: "/", target: "about", title: "About and feedback",
-    text: "See the app's version and links, and send feedback, a suggestion or a bug report straight from here." },
+    text: "See the app's version and links, and send feedback, a suggestion or a bug report straight from here.",
+    phoneText: "The ⋯ menu has About / Feedback: the app's version and links, and a form for feedback, a suggestion or a bug report." },
   { path: "/", target: null, title: "You're all set",
     text: "Take the tour again any time with Take a tour on Home." },
 ];
+
+/** Phone layout (bottom tab bar), matching theme.css. */
+const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
+
+/** The bottom of the space a bubble may use: above the phone tab bar when it shows. */
+function usableHeight(): number {
+  const bar = document.querySelector<HTMLElement>(".tabbar");
+  const top = bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : window.innerHeight;
+  return Math.min(top, window.innerHeight);
+}
 
 type Rect = { x: number; y: number; w: number; h: number };
 const PAD = 6, BUBBLE_W = 340, GAP = 14;
@@ -88,7 +103,7 @@ function measure(target: string | null): Rect[] | null {
 
 /** Where the bubble goes: below the targets if there's room, else above, else beside, else centered. */
 function bubblePos(rects: Rect[], bh: number): React.CSSProperties {
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const vw = window.innerWidth, vh = usableHeight();
   const w = Math.min(BUBBLE_W, vw - 24);
   if (!rects.length) return { left: (vw - w) / 2, top: Math.max(12, (vh - bh) / 2), width: w };
   const top = Math.min(...rects.map((r) => r.y)), bottom = Math.max(...rects.map((r) => r.y + r.h));
@@ -193,7 +208,7 @@ export default function Tour() {
           <h3 id="tour-title" className="grow">{step.title}</h3>
           <span className="hint">{index + 1} / {STEPS.length}</span>
         </div>
-        <p>{step.text}</p>
+        <p>{(isPhone() && step.phoneText) || step.text}</p>
         <div className="row">
           {!last && <button className="link" onClick={finish}>Skip</button>}
           <span className="grow" />

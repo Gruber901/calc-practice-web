@@ -1,7 +1,7 @@
 // Quiz: setup → questions → results with a review of every answer.
 // Two styles: multiple choice (lesson and flashcard questions) and "Type your answer"
 // (generated problems, checked by lib/check.ts), which can check each answer as you go.
-import { Component, type ReactNode, Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Component, type ReactNode, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Figure, Rich, Tex } from "../components/Math";
 import { levelIncludes, levelLabel, store } from "../lib/content";
@@ -294,11 +294,13 @@ function QuestionPage({ stage, setStage, onFinish }: {
           {practice && !locked && (
             <div className="row">
               <button className="primary" disabled={blank || busy} onClick={check}>{busy ? "Checking..." : "Check"}</button>
-              {verdict === "unparsable" && <span style={{ fontSize: 17 }}>I couldn't read that as math in x. Check for a missing bracket or a stray letter.</span>}
+              <span aria-live="polite" style={{ fontSize: 17 }}>{verdict === "unparsable" && "I couldn't read that as math in x. Check for a missing bracket or a stray letter."}</span>
             </div>
           )}
-          {error && <div className="feedback wrong">{error}</div>}
-          {locked && <Solution q={q} answer={answer} correct={verdict === "right"} />}
+          <div aria-live="polite" className="live">
+            {error && <div className="feedback wrong">{error}</div>}
+            {locked && <Solution q={q} answer={answer} correct={verdict === "right"} />}
+          </div>
         </div>
         <div className="row">
           <button className="link" style={{ fontSize: 15, color: "var(--paper-muted)" }} onClick={() => { setStatus(""); setReportOpen(true); }}>
@@ -341,14 +343,16 @@ function ResultsPage({ stage, onNew, onRetake, onMore }: {
   const right = results.filter((r) => r.correct).length;
   const total = results.length;
   const missed = questions.filter((_, i) => !results[i].correct);
+  const score = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    score.current?.focus({ preventScroll: true }); // screen readers announce the score
   }, []);
 
   return (
     <div className="paper">
       <div className="page">
-        <h1>Score: {right} / {total} ({Math.round((100 * right) / total)}%)</h1>
+        <h1 ref={score} tabIndex={-1}>Score: {right} / {total} ({Math.round((100 * right) / total)}%)</h1>
         <div className="card-box">
           {[...unitScores(results)].map(([unit, [r, t]]) => (
             <div key={unit} className="row" style={{ flexWrap: "nowrap", fontSize: 18 }}>
@@ -398,7 +402,7 @@ function ReviewCard({ index, q, answer, verdict }: { index: number; q: Question;
           <div key={i} className={`choice locked ${i === q.answer ? "answer" : i === answer ? "wrong" : ""}`}>
             <span className="letter">{letter(i)}.</span>
             <Rich text={c} as="span" className="grow" />
-            <span style={{ fontSize: 16 }}>{(i === q.answer ? "✓" : i === answer ? "✗" : "") + (i === answer ? " Your answer" : "")}</span>
+            <span className="mark">{(i === q.answer ? "✓" : i === answer ? "✗" : "") + (i === answer ? " Your answer" : "")}</span>
           </div>
         ))
       )}

@@ -3,6 +3,7 @@
 // "My cards" holds the user's own cards; adding/editing/deleting them saves at once,
 // while the deck selection waits for OK.
 import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../lib/useDialogFocus";
 import { type LevelSetting, type Topic, levelIncludes, levelLabel, store } from "../lib/content";
 import * as userCards from "../lib/userCards";
 import { useUserData } from "../lib/userData";
@@ -69,6 +70,7 @@ export default function DeckPicker({ builtin, selected: initial, level, onOk, on
   onOk: (ids: Set<string>) => void;
   onCancel: () => void;
 }) {
+  const dialog = useDialogFocus();
   const mine = useUserData().userCards;
   const [selected, setSelected] = useState(new Set(initial));
   const [current, setCurrent] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export default function DeckPicker({ builtin, selected: initial, level, onOk, on
 
   return (
     <div className="backdrop">
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="picker-heading">
+      <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-labelledby="picker-heading">
         <h2 id="picker-heading">Choose the cards in your Custom deck</h2>
         <div className="hint">Your choice is saved. Dimmed cards are outside your level; they stay as they are and come back if you change level.</div>
         <div className="row">

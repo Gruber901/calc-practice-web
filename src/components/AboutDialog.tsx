@@ -3,6 +3,8 @@
 // graph name and the version are added to the end of the message, so a bug report says
 // exactly where it happened.
 import { useEffect, useState } from "react";
+import { useDialogFocus } from "../lib/useDialogFocus";
+import { setPaper, usePrefs } from "../lib/prefs";
 import { useLocation } from "react-router-dom";
 import { store } from "../lib/content";
 import { graphById } from "../graphs/registry";
@@ -21,6 +23,8 @@ export function whereAmI(pathname: string): [string, string] {
 }
 
 export default function AboutDialog({ onClose }: { onClose: () => void }) {
+  const dialog = useDialogFocus();
+  const { paper } = usePrefs();
   const { pathname } = useLocation();
   const [screen, detail] = whereAmI(pathname);
   const where = WHERE_CHOICES[screen];
@@ -53,7 +57,7 @@ export default function AboutDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-heading">
+      <div ref={dialog} className="dialog about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-heading">
         <h2 id="about-heading" className="about-title">{APP_TITLE}</h2>
         <div>
           Version {APP_VERSION} · Made by {AUTHOR} ·{" "}
@@ -62,6 +66,14 @@ export default function AboutDialog({ onClose }: { onClose: () => void }) {
         <div className="hint">
           Study derivatives, integrals, trig and series with lessons, flashcards, quizzes and interactive graphs. Also available as a{" "}
           <a href={DESKTOP_URL} target="_blank" rel="noopener noreferrer">Windows app</a>.
+        </div>
+        <div className="row pages-pref" role="group" aria-labelledby="pages-label">
+          <span id="pages-label">Pages (lessons, quizzes and cards):</span>
+          {(["light", "dark"] as const).map((p) => (
+            <button key={p} className={paper === p ? "checked" : ""} aria-pressed={paper === p} onClick={() => setPaper(p)}>
+              {p === "light" ? "Light" : "Dark"}
+            </button>
+          ))}
         </div>
         <hr />
         <h3>Send feedback or a suggestion</h3>

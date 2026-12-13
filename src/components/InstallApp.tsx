@@ -3,13 +3,14 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { install, useInstallMode } from "../lib/install";
 
-export default function InstallApp() {
+/** With `menuItem`, a plain entry for the phone's More menu (`onPick` closes the menu). */
+export default function InstallApp({ menuItem = false, onPick }: { menuItem?: boolean; onPick?: () => void }) {
   const mode = useInstallMode();
   const [howTo, setHowTo] = useState(false);
   if (!mode) return null;
   return (
     <>
-      <button onClick={() => (mode === "prompt" ? install() : setHowTo(true))} title="Add Calculus Practice to your home screen or app list">
+      <button role={menuItem ? "menuitem" : undefined} onClick={() => { onPick?.(); if (mode === "prompt") install(); else setHowTo(true); }} title="Add Calculus Practice to your home screen or app list">
         Install app
       </button>
       {howTo && createPortal(<IOSHowTo onClose={() => setHowTo(false)} />, document.body)}

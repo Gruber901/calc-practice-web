@@ -1,7 +1,25 @@
 # Plan D: Polish, size M
 
 ## Context
-Part of the Calculus Practice growth roadmap. Step 1 (findable and shareable) is shipped. The user chose plans B (exam-style practice), C (content) and D (polish). Each plan can be built, tested and shipped on its own. Recommended order: D, then C (can run in parallel with D), then B. Nothing here is implemented yet.
+Part of the Calculus Practice growth roadmap. Step 1 (findable and shareable) is shipped. The user chose plans B (exam-style practice), C (content) and D (polish). Each plan can be built, tested and shipped on its own. Recommended order: D, then C (can run in parallel with D), then B.
+
+**Status: D1–D4 implemented.** Answers to the open questions, as recommended: formulas shrink to at most 60%, the dark-pages toggle is in About, and only the question figures have alt text so far. Differences from the plan:
+- **Long flashcard formulas break before they shrink far.** `useFitWidth` shrinks a too-wide line down to 80%. Below that, the line may break after its `=`, `⇔`, `+` and so on, at 80% size: KaTeX already splits a formula into `katex-base` chunks there. Only then does it shrink further, down to 60%. A card name or line written as `\mathrm{…}` text gets break points between words (`breakableText` in `lib/math.ts`, checked in KaTeX by `tests/katex.test.ts`). One content edit was needed: the trig substitution card uses `\Rightarrow` in place of `,\ \ `.
+- **Remaining overflow** (audit at 375×812 and 360×640, every card): no line is still too wide. About ten cards are taller than the face at 375×812, and more at 360×640. They scroll inside the card, from the top.
+- **Tour offer.** `shouldOfferTour` (`lib/firstVisit.ts`) also takes `choseLevelThisVisit`, so people who picked a level before don't suddenly get the offer.
+- **Level banner.** It doesn't show on Home, which has its own level buttons. While it shows, the fixed-height screens subtract its height (`--banner-h`). Dismissing it lasts for the visit only.
+
+**Walkthrough findings (375×812), all fixed:**
+- Flashcard math was cut off at the right and, in tall cards, at the top.
+- The Flashcards page was 18 px wider than the screen. The card's slide-in animation overflowed, and the phone browser widened the page, so the tab bar slid partly off screen. Fixed with `.main { overflow-x: clip }`.
+- The grade buttons wrapped onto three rows. They're now one row.
+- The keyboard-shortcut hint now hides on touch screens.
+- Graph sliders were 16 px tall. They're now 44 px on touch screens.
+- In the card editor, the "Show my answer as a math equation" checkbox wrapped onto a line of its own.
+- In quiz review, long math choices were squeezed by the "× Your answer" mark. The mark now moves under the choice.
+- The tour's Lessons step had no target on phones; it now points at ☰ Lessons. The tour also has phone wording for its decks, search and About steps, and bubbles stay above the tab bar.
+
+Checked and fine: the graph panel stacks above the plot on phones, every graph control has a label, and no screen is wider than the phone.
 
 Follow `CLAUDE.md`: the content JSON in `src/content/` is the source of truth, `npm test` checks that every math string renders in KaTeX, screens must not save anything while the tour runs, and each file keeps its existing line endings.
 

@@ -138,6 +138,8 @@ export default function Flashcards() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (picker || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey) return;
+      // A button or link focused from the keyboard keeps Enter/Space for itself (one focused by a click doesn't).
+      if ((e.key === " " || e.key === "Enter") && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) && e.target.matches(":focus-visible")) return;
       if (e.key === " ") { e.preventDefault(); flip(); }
       else if (e.key === "ArrowLeft") goBack();
       else if (e.key === "1") grade("incorrect");
@@ -185,14 +187,14 @@ export default function Flashcards() {
         <button onClick={restart}>Restart</button>
       </div>
       <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} />
-      <div className="row" style={{ justifyContent: "center", gap: 16 }}>
+      <div className="row grade-row">
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
         <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>
         <button className="grade almost" disabled={!revealed} onClick={() => grade("almost")}>Almost</button>
         <button className="grade correct" disabled={!revealed} onClick={() => grade("correct")}>Correct</button>
         <button className="grade" disabled={!card || isUserCard(card)} onClick={() => navigate(topicPath(card.id))}>Info</button>
       </div>
-      <div className="hint" style={{ textAlign: "center" }}>Space: flip    1: Incorrect    2: Almost    3 or →: Correct    ←: Back</div>
+      <div className="hint shortcut-hint" style={{ textAlign: "center" }}>Space: flip    1: Incorrect    2: Almost    3 or →: Correct    ←: Back</div>
       {picker && (
         <DeckPicker
           builtin={builtin}

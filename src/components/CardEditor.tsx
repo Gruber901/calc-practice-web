@@ -1,5 +1,6 @@
 // Dialog for writing or editing one of your own flashcards.
 import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../lib/useDialogFocus";
 import type { Topic } from "../lib/content";
 import { texError } from "../lib/math";
 import { GROUPS, type MathSymbol, QUICK, texInsert } from "../lib/mathSymbols";
@@ -22,6 +23,7 @@ export default function CardEditor({ card, initial, showBack = false, onSave, on
   onSave: (v: CardValues) => void;
   onCancel: () => void;
 }) {
+  const dialog = useDialogFocus();
   const [front, setFront] = useState(card?.name ?? initial?.front ?? "");
   const [answer, setAnswer] = useState(typeof card?.latex === "string" ? card.latex : card?.formula ?? initial?.answer ?? "");
   const [isMath, setIsMath] = useState(!!card?.latex || !!initial?.isMath);
@@ -82,7 +84,7 @@ export default function CardEditor({ card, initial, showBack = false, onSave, on
 
   return (
     <div className="backdrop">
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
+      <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
         <h2 id="editor-heading">{card ? "Edit your card" : "New card"}</h2>
         <label data-tour="editor-write">
           <b>Front</b> <span className="hint">The question, or the name of the rule.</span>
@@ -104,7 +106,7 @@ export default function CardEditor({ card, initial, showBack = false, onSave, on
             <div className="symbols">{group.map(symbolButton)}</div>
           </div>
         ))}
-        <label className="row" style={{ gap: 8 }} data-tour="editor-write">
+        <label className="row" style={{ gap: 8, flexWrap: "nowrap" }} data-tour="editor-write">
           <input type="checkbox" checked={isMath} onChange={(e) => setIsMath(e.target.checked)} />
           Show my answer as a math equation
         </label>

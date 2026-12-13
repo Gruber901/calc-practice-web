@@ -48,6 +48,7 @@ export interface FigureImage {
   file: string;
   w: number;
   h: number;
+  alt?: string; // what the picture shows, for screen readers (question figures have one)
 }
 
 export const LEVELS: Level[] = ["calc1", "calc2"];

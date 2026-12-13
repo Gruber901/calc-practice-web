@@ -9,17 +9,22 @@ This repo is the only place the app is developed. It began as a port of an older
 
 ## Commands
 - `npm run dev`: dev server on http://localhost:5173 (`.claude/launch.json` entry `web`, so use preview_start `web`)
-- `npm test`: Vitest (`tests/`): every math string in the content renders in KaTeX, level rules, guest→account sync merge, the answer checker, and 500 seeds per problem generator (KaTeX, cards, answers checked numerically). The whole suite takes about 20 s.
+- `npm test`: Vitest (`tests/`): every math string in the content renders in KaTeX, level rules, guest→account sync merge, the answer checker, 500 seeds per problem generator (KaTeX, cards, answers checked numerically), WCAG contrast of the theme tokens (light and dark pages), and when the tour is offered. The whole suite takes about 20 s.
 - `npm run typecheck`, `npm run build` (typecheck + production build into `dist/`)
 - The service worker only exists in a build: to test offline or the update prompt, `npm run build`, then preview_start `preview` (http://localhost:4173). After a page has been opened once it keeps working with the server stopped.
 
 ## Content is edited here
 - `src/content/topics/*.json` (flashcard topics) and `src/content/lessons/*.json` + `outline.json` (lessons) are the source of truth: edit them directly. `npm test` checks that every math string renders in KaTeX.
-- Lesson figures are pre-drawn PNGs in `public/figures/`, listed in `src/figures.json` under `<lesson id>/<block index>`. A block's `figure` spec in the JSON is not drawn by the site, only the image is. Inserting or removing blocks shifts the indexes, so update the `figures.json` keys to match. A new figure needs a new image (or a Plotly/SVG component).
+- Lesson figures are pre-drawn PNGs in `public/figures/`, listed in `src/figures.json` under `<lesson id>/<block index>` (with an optional `alt` text; question figures have one). A block's `figure` spec in the JSON is not drawn by the site, only the image is. Inserting or removing blocks shifts the indexes, so update the `figures.json` keys to match. A new figure needs a new image (or a Plotly/SVG component).
 - Gallery thumbnails are PNGs in `public/thumbnails/`; icons in `public/`, fonts in `src/assets/fonts/`.
 
 ## Architecture
-- `src/App.tsx`: nav bar, routes, first-run level dialog, tour offer, About / Feedback. Graphs is lazy-loaded (Plotly is large).
+- `src/App.tsx`: nav bar, routes, level banner, tour offer, About / Feedback. Graphs is lazy-loaded (Plotly is large).
+- Phones (≤700 px): a bottom tab bar (`.tabbar`, `--tabbar-h`) and a slim top bar with a search button (`SearchBar overlay`) and the "⋯" `MoreMenu` (About, Install app, account). Fixed-height screens subtract `--nav-h`, `--tabbar-h` and `--banner-h`. Tour steps target both copies of a control through the same `data-tour`, with `phoneText` where the wording differs.
+- First visit: no modal. `LevelBanner` asks Calc 1 or Calc 2 at the top of every screen but Home until a level is picked (until then the app shows Calc 2). The tour is offered by `lib/firstVisit.ts` `shouldOfferTour`: after picking a level, on Home or on the second screen, never over the page a link opened.
+- Flashcards: `FlipCard` fits each formula line to the card (`useFitWidth`: shrink to 80%, then break after =, ⇔, +, then shrink to 60%; `breakableText` adds break points between `\mathrm` words). Long content scrolls inside the card.
+- Accessibility: `:focus-visible` rings, a Skip to content link, `lib/useDialogFocus.ts` (focus into a dialog and back), `aria-live` on answer feedback, alt text for figures from `figures.json` `alt`.
+- Dark pages: `lib/prefs.ts` (localStorage `calc-practice/prefs`, this device only, not synced), applied to `<html data-paper>` in `main.tsx` before the first render; toggled in About. `[data-paper="dark"]` in theme.css overrides the paper/card tokens; graph areas and figure images stay light. New paper colours must be tokens with a dark value, and `tests/contrast.test.ts` lists the pairs it checks.
 - `src/lib/content.ts`: `store()` over the bundled JSON (topics, outline, lessons, levels, units, figure lookup). Levels: `calc1` only, or `calc2` = everything.
 - `src/lib/userData.ts`: the single user store (level, Custom deck, own cards, quiz history, last lesson, tourSeen, progress) in localStorage key `calc-practice/user-data`, read with `useUserData()` and changed with `update()`.
 - `src/lib/sync.ts` + `supabase.ts`: optional accounts. With no `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` the site is guest-only and shows no Sign in button. On the first sign-in on a device, the guest data merges into the account (`mergeGuest`); after that the account is the source of truth. Schema: `supabase/migrations/` (RLS per owner). Sign-in is by emailed link only.
