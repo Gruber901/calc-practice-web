@@ -142,7 +142,7 @@ function useSwipe(root: RefObject<HTMLElement | null>, ready: boolean, onSwipe?:
   };
 }
 
-export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = false, onSwipeBlocked, enterFrom = "right" }: {
+export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = false, onSwipeBlocked, enterFrom = "right", solidEnter = false }: {
   card: CardFace;
   back: boolean;
   onFlip: () => void;
@@ -152,6 +152,7 @@ export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = fal
   /** A swipe while not `swipeReady`: the card sprang back. */
   onSwipeBlocked?: () => void;
   enterFrom?: SwipeDirection; // the side a newly dealt card slides in from
+  solidEnter?: boolean; // after a swipe: comes in opaque (no fade), so the colour flash behind it never shows through
 }) {
   const latex = Array.isArray(card.latex) ? card.latex : card.latex ? [card.latex] : [];
   const root = useRef<HTMLDivElement>(null);
@@ -169,7 +170,7 @@ export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = fal
       {tint && <div ref={tint} className="swipe-tint" aria-hidden="true" />}
       <div
         ref={root}
-        className={`flipcard ${back ? "back" : ""} ${enterFrom === "left" ? "from-left" : ""}`}
+        className={`flipcard ${back ? "back" : ""} ${solidEnter ? "solid-in" : enterFrom === "left" ? "from-left" : ""}`}
         onClick={() => { if (!justSwiped?.()) onFlip(); }}
         {...handlers}
         onKeyDown={(e) => {

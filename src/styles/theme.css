@@ -221,6 +221,10 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 /* Back (or a swipe right) brings the previous card in from the left. */
 .flipcard.from-left { animation-name: card-in-left; }
 @keyframes card-in-left { from { opacity: 0; transform: translateX(-28px); } }
+/* After a swipe the next card grows into place fully opaque, so it is white from the start over the flash. */
+.flipcard.solid-in { animation: card-in-solid 0.25s ease-out; }
+@keyframes card-in-solid { from { transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .flipcard.solid-in { animation: none; } }
 /* Sideways moves on the card are swipes (FlipCard), not page pans; up and down still scroll a tall card. */
 .flipcard, .flipcard .face { touch-action: pan-y; }
 /* Swipe glows: straight strips at the screen edge beside the card (its height), drawn over it: a crisp
