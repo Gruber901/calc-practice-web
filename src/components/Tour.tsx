@@ -53,7 +53,7 @@ export const STEPS: Step[] = [
     text: "When a lesson has an interactive graph, a link to it sits right under the title. Back on the graph returns you to the lesson." },
   { path: "/flashcards", target: "decks", title: "Flashcard decks",
     text: "Practice the rules by deck: derivatives, integrals, trig, series or all of them. Space flips a card, then grade yourself Incorrect, Almost or Correct; missed cards come back.",
-    phoneText: "Practice the rules by deck: derivatives, integrals, trig, series or all of them. Tap a card to flip it, then grade yourself Incorrect, Almost or Correct; missed cards come back." },
+    phoneText: "Practice the rules by deck: derivatives, integrals, trig, series or all of them. Tap a card to flip it, then grade yourself Incorrect, Almost or Correct; missed cards come back. Swipe a card left to skip it, right to go back." },
   { path: "/flashcards", target: "custom", title: "Your own deck",
     text: "Custom plays only the cards you choose. Clicking it the first time (or Edit… next to it later) opens the picker. Let's look inside." },
   { path: "/flashcards", target: "picker-tree", dialog: "picker", title: "Pick your cards",
