@@ -61,6 +61,7 @@ function useSwipe(root: RefObject<HTMLElement | null>, ready: boolean, onSwipe?:
   const flying = useRef(false);
   const lastSwipe = useRef(0);
   const glows = useRef<Record<SwipeDirection, HTMLDivElement | null>>({ left: null, right: null });
+  const tint = useRef<HTMLDivElement | null>(null); // the space behind the card, tinted as the card uncovers it
 
   const place = (dx: number, animate: boolean) => {
     const el = root.current;
@@ -76,9 +77,15 @@ function useSwipe(root: RefObject<HTMLElement | null>, ready: boolean, onSwipe?:
       g.style.transition = animate ? `opacity ${FLY_MS}ms ease-out` : "none";
       g.style.opacity = toward ? String(Math.min(1, Math.abs(dx) / SWIPE_MIN)) : "0";
     }
+    const t = tint.current;
+    if (t) {
+      if (dx) t.dataset.dir = dx < 0 ? "left" : "right";
+      t.style.transition = animate ? `opacity ${FLY_MS}ms ease-out` : "none";
+      t.style.opacity = String(Math.min(1, Math.abs(dx) / SWIPE_MIN));
+    }
   };
 
-  if (!onSwipe) return { glows: null };
+  if (!onSwipe) return { glows: null, tint: null };
   const end = (e: React.TouchEvent) => {
     const d = drag.current;
     drag.current = null;
@@ -99,11 +106,14 @@ function useSwipe(root: RefObject<HTMLElement | null>, ready: boolean, onSwipe?:
     const sign = dir === "left" ? -1 : 1;
     el.style.transform = `translateX(${sign * window.innerWidth}px) rotate(${sign * 18}deg)`;
     el.style.opacity = "0";
+    const keep = tint.current?.style.opacity;
     glow(0, true);
+    if (tint.current && keep) { tint.current.style.transition = "none"; tint.current.style.opacity = "1"; } // stays until the flash takes over
     window.setTimeout(() => onSwipe(dir), FLY_MS); // the next card mounts in its place
   };
   return {
     glows,
+    tint,
     handlers: {
       onTouchStart: (e: React.TouchEvent) => {
         if (flying.current || e.touches.length !== 1) { drag.current = null; return; }
@@ -132,7 +142,7 @@ function useSwipe(root: RefObject<HTMLElement | null>, ready: boolean, onSwipe?:
   };
 }
 
-export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = false, onSwipeBlocked, enterFrom = "right" }: {
+export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = false, onSwipeBlocked, enterFrom = "right", solidEnter = false }: {
   card: CardFace;
   back: boolean;
   onFlip: () => void;
@@ -142,11 +152,12 @@ export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = fal
   /** A swipe while not `swipeReady`: the card sprang back. */
   onSwipeBlocked?: () => void;
   enterFrom?: SwipeDirection; // the side a newly dealt card slides in from
+  solidEnter?: boolean; // after a swipe: comes in opaque (no fade), so the colour flash behind it never shows through
 }) {
   const latex = Array.isArray(card.latex) ? card.latex : card.latex ? [card.latex] : [];
   const root = useRef<HTMLDivElement>(null);
   useFitWidth(root, card);
-  const { glows, handlers, justSwiped } = useSwipe(root, swipeReady, onSwipe, onSwipeBlocked);
+  const { glows, tint, handlers, justSwiped } = useSwipe(root, swipeReady, onSwipe, onSwipeBlocked);
   return (
     <>
       {glows && createPortal(
@@ -156,9 +167,10 @@ export default function FlipCard({ card, back, onFlip, onSwipe, swipeReady = fal
         </>,
         document.body,
       )}
+      {tint && <div ref={tint} className="swipe-tint" aria-hidden="true" />}
       <div
         ref={root}
-        className={`flipcard ${back ? "back" : ""} ${enterFrom === "left" ? "from-left" : ""}`}
+        className={`flipcard ${back ? "back" : ""} ${solidEnter ? "solid-in" : enterFrom === "left" ? "from-left" : ""}`}
         onClick={() => { if (!justSwiped?.()) onFlip(); }}
         {...handlers}
         onKeyDown={(e) => {

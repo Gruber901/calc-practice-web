@@ -93,6 +93,7 @@ export default function Flashcards() {
   // rotating back from the answer side (which showed the next card's answer mid-turn).
   const [deal, setDeal] = useState(0);
   const [enterFrom, setEnterFrom] = useState<SwipeDirection>("right"); // Back slides the card in from the left
+  const [solidIn, setSolidIn] = useState(false); // after a swipe the next card comes in opaque, over the colour flash
   const card = session.queue[0];
 
   const flip = useCallback(() => {
@@ -117,6 +118,7 @@ export default function Flashcards() {
     setBack(false);
     setDeal((d) => d + 1);
     setEnterFrom("right");
+    setSolidIn(false);
     setRevealed(false);
   }, [session, revealed]);
 
@@ -127,11 +129,17 @@ export default function Flashcards() {
     setBack(false);
     setDeal((d) => d + 1);
     setEnterFrom("left");
+    setSolidIn(false);
     setRevealed(false);
   }, [session]);
 
   // Touch: swipe right = Correct, left = Incorrect, once the answer has been seen.
-  const swipe = (dir: SwipeDirection) => grade(dir === "right" ? "correct" : "incorrect");
+  const [cardFlash, setCardFlash] = useState<{ dir: SwipeDirection; n: number } | null>(null);
+  const swipe = (dir: SwipeDirection) => {
+    setCardFlash({ dir, n: Date.now() }); // the empty card space flashes the grade's colour
+    grade(dir === "right" ? "correct" : "incorrect");
+    setSolidIn(true);
+  };
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef(0);
   const swipeBlocked = () => {
@@ -147,6 +155,7 @@ export default function Flashcards() {
     setBack(false);
     setDeal((d) => d + 1);
     setEnterFrom("right");
+    setSolidIn(false);
     setRevealed(false);
   };
 
@@ -201,7 +210,10 @@ export default function Flashcards() {
         />
         <button onClick={restart}>Restart</button>
       </div>
-      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} />
+      <div className="card-slot">
+        {cardFlash && <div key={cardFlash.n} className={`card-flash ${cardFlash.dir}`} aria-hidden="true" onAnimationEnd={() => setCardFlash(null)} />}
+        <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} solidEnter={solidIn} />
+      </div>
       <div className="row grade-row">
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
         <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>
