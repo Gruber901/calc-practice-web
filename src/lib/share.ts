@@ -2,9 +2,21 @@
 // the phone's share sheet where there is one, else by copying it to the clipboard.
 import { countEvent } from "./analytics";
 
-/** The full address that opens `route` (e.g. "/learn/ftc") on this site. */
-export function shareUrl(route: string, loc: { origin: string; pathname: string } = window.location): string {
-  return `${loc.origin}${loc.pathname}#${route}`;
+/** The link-preview page for a lesson or graph route ("l/ftc/", "g/unit-circle/"), else null.
+ *  The build writes one for every lesson and gallery graph (scripts/preview-pages.ts). */
+export function previewPage(route: string): string | null {
+  const m = route.match(/^\/(learn|graphs)\/([\w-]+)$/);
+  return m ? `${m[1] === "learn" ? "l" : "g"}/${m[2]}/` : null;
+}
+
+/** The full address that opens `route` (e.g. "/learn/ftc") on this site. Lessons and graphs
+ *  get their preview page, so the link shows their own title in chat apps (the built site
+ *  only: the dev server has no such pages). */
+export function shareUrl(route: string, loc: { origin: string; pathname: string } = window.location,
+  pages: boolean = import.meta.env.PROD): string {
+  const dir = loc.pathname.replace(/[^/]*$/, ""); // "/calc-practice-web/" even from …/index.html
+  const page = pages ? previewPage(route) : null;
+  return page ? `${loc.origin}${dir}${page}` : `${loc.origin}${dir}#${route}`;
 }
 
 /** Flashcards address for a deck and (optionally) a card dealt first. */

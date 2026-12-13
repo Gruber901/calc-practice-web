@@ -6,6 +6,14 @@
     <link rel="icon" type="image/png" href="./icon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Calculus Practice</title>
+    <!-- If this app page is ever served at a link-preview address (l/<lesson>/ or g/<graph>/),
+         e.g. by an installed copy whose offline cache predates those pages, go to the app route. -->
+    <script>
+      (function () {
+        var m = location.pathname.match(/\/([lg])\/([\w-]+)\/(index\.html)?$/);
+        if (m) location.replace(location.pathname.slice(0, m.index + 1) + "#/" + (m[1] === "l" ? "learn" : "graphs") + "/" + m[2]);
+      })();
+    </script>
     <meta name="description" content="Free calculus practice: short lessons, flashcards, quizzes and interactive graphs for Calc 1 and Calc 2. No sign-up needed." />
     <meta name="theme-color" content="#1c1c1c" />
     <link rel="canonical" href="https://gruber901.github.io/calc-practice-web/" />

@@ -1,12 +1,14 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { previewPages } from "./scripts/preview-pages";
 
 // base "./" so the built site works from any folder, including a GitHub Pages project path.
 export default defineConfig({
   base: "./",
   plugins: [
     react(),
+    previewPages(), // l/<lesson>/ and g/<graph>/ pages for link previews (before VitePWA, which lists them)
     // Installable app + offline. The service worker precaches the app itself (code, styles,
     // fonts, icons) and keeps big or optional files (Plotly, lesson figures, thumbnails) once
     // they've been opened. A new deploy waits for the user's OK (components/UpdatePrompt.tsx).
@@ -32,16 +34,17 @@ export default defineConfig({
       },
       workbox: {
         // KaTeX ships each font three ways; browsers that run service workers all use woff2.
-        globPatterns: ["index.html", "**/*.{js,css,woff2}", "assets/OpenSans-*.ttf", "icon.png", "pwa-*.png"],
-        globIgnores: ["**/Plot-*.js"], // Plotly (~4.6 MB): cached the first time Graphs opens
+        globPatterns: ["index.html", "[lg]/*/index.html", "**/*.{js,css,woff2}", "assets/OpenSans-*.ttf", "icon.png", "pwa-*.png"],
+        globIgnores: ["**/plotly-*.js"], // Plotly (~4.6 MB): cached the first time a graph opens
         navigateFallback: "index.html",
         // Real files Google and others fetch directly: never answer them with the app.
-        navigateFallbackDenylist: [/google[0-9a-f]+\.html$/, /\.xml$/, /\.txt$/],
+        // The preview pages are pages of their own (precached above), never the app.
+        navigateFallbackDenylist: [/google[0-9a-f]+\.html$/, /\.xml$/, /\.txt$/, /\/[lg]\/[^/]+\/?(index\.html)?$/],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/Plot-[^/]+\.js$/,
-            handler: "CacheFirst", // the name changes with every new version, so it never goes stale
+            urlPattern: /\/assets\/plotly-[^/]+\.js$/,
+            handler: "CacheFirst", // a new Plotly gets a new name, so a cached copy is never stale
             options: { cacheName: "plotly", expiration: { maxEntries: 2 } },
           },
           {
@@ -53,5 +56,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Plotly in a chunk of its own, so its file name (and the offline copy of it) only changes
+  // when the Plotly package does, not with every edit to our graph code.
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: "plotly", test: /plotly\.js-dist-min/ }] } } } },
   test: { environment: "node" },
 });

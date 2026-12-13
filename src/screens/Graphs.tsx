@@ -1,5 +1,5 @@
 // Graphs: gallery of cards, and one graph at a time.
-import { type ComponentType, Suspense, lazy } from "react";
+import { Component, type ComponentType, type ReactNode, Suspense, lazy } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { levelIncludes, levelLabel, store } from "../lib/content";
 import { currentLevel, useUserData } from "../lib/userData";
@@ -20,6 +20,29 @@ const WIDGETS: Record<string, React.LazyExoticComponent<ComponentType<GraphProps
   "integral-test": lazy(() => import("../graphs/IntegralTest")),
   "taylor-builder": lazy(() => import("../graphs/TaylorBuilder")),
 };
+
+/** A graph whose code won't load (offline before it was ever opened, or a dropped connection)
+ *  shows a message instead of taking the whole app down with it. */
+class GraphError extends Component<{ header: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="graph-failed">
+        {this.props.header}
+        <p>
+          {navigator.onLine
+            ? "This graph didn't load. Check your connection and try again."
+            : "You're offline, and this graph hasn't been opened on this device yet (or since the last update). It needs a connection the first time."}
+        </p>
+        <button className="primary" onClick={() => window.location.reload()}>Try again</button>
+      </div>
+    );
+  }
+}
 
 export default function Graphs() {
   const { graphId } = useParams();
@@ -44,9 +67,11 @@ export default function Graphs() {
       </>
     );
     return (
-      <Suspense fallback={<div className="hint" style={{ padding: 24 }}>Loading graph…</div>}>
-        <Widget key={graphId} header={header} />
-      </Suspense>
+      <GraphError key={graphId} header={header}>
+        <Suspense fallback={<div className="hint" style={{ padding: 24 }}>Loading graph…</div>}>
+          <Widget key={graphId} header={header} />
+        </Suspense>
+      </GraphError>
     );
   }
 
