@@ -120,19 +120,6 @@ export default function Flashcards() {
     setRevealed(false);
   }, [session, revealed]);
 
-  /** Next card without grading (a swipe): this one goes to the end of the deck and comes back later. */
-  const skip = useCallback(() => {
-    if (!session.queue.length) return false;
-    pinned.current = null;
-    const [first, ...rest] = session.queue;
-    setSession({ ...session, queue: [...rest, first], history: [...session.history, { queue: session.queue, missed: session.missed }] });
-    setBack(false);
-    setDeal((d) => d + 1);
-    setEnterFrom("right");
-    setRevealed(false);
-    return true;
-  }, [session]);
-
   const goBack = useCallback(() => {
     const prev = session.history.at(-1);
     if (!prev) return;
@@ -143,12 +130,16 @@ export default function Flashcards() {
     setRevealed(false);
   }, [session]);
 
-  const swipe = (dir: SwipeDirection) => {
-    if (dir === "left") return skip();
-    if (!session.history.length) return false;
-    goBack();
-    return true;
+  // Touch: swipe right = Correct, left = Incorrect, once the answer has been seen.
+  const swipe = (dir: SwipeDirection) => grade(dir === "right" ? "correct" : "incorrect");
+  const [notice, setNotice] = useState("");
+  const noticeTimer = useRef(0);
+  const swipeBlocked = () => {
+    setNotice("Flip the card first");
+    window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(""), 1800);
   };
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
 
   const restart = () => {
     pinned.current = null;
@@ -210,7 +201,7 @@ export default function Flashcards() {
         />
         <button onClick={restart}>Restart</button>
       </div>
-      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} enterFrom={enterFrom} />
+      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} />
       <div className="row grade-row">
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
         <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>
@@ -218,7 +209,7 @@ export default function Flashcards() {
         <button className="grade correct" disabled={!revealed} onClick={() => grade("correct")}>Correct</button>
         <button className="grade" disabled={!card || isUserCard(card)} onClick={() => navigate(topicPath(card.id))}>Info</button>
       </div>
-      <div className="hint touch-hint">Tap to flip · Swipe for the next or previous card</div>
+      <div className={`hint touch-hint ${notice ? "notice" : ""}`} aria-live="polite">{notice || "Tap to flip · Swipe → Correct, ← Incorrect"}</div>
       <div className="hint shortcut-hint" style={{ textAlign: "center" }}>Space: flip    1: Incorrect    2: Almost    3 or →: Correct    ←: Back</div>
       {picker && (
         <DeckPicker
