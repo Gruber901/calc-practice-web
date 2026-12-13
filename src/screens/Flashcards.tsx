@@ -131,7 +131,11 @@ export default function Flashcards() {
   }, [session]);
 
   // Touch: swipe right = Correct, left = Incorrect, once the answer has been seen.
-  const swipe = (dir: SwipeDirection) => grade(dir === "right" ? "correct" : "incorrect");
+  const [cardFlash, setCardFlash] = useState<{ dir: SwipeDirection; n: number } | null>(null);
+  const swipe = (dir: SwipeDirection) => {
+    setCardFlash({ dir, n: Date.now() }); // the empty card space flashes the grade's colour
+    grade(dir === "right" ? "correct" : "incorrect");
+  };
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef(0);
   const swipeBlocked = () => {
@@ -201,7 +205,10 @@ export default function Flashcards() {
         />
         <button onClick={restart}>Restart</button>
       </div>
-      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} />
+      <div className="card-slot">
+        {cardFlash && <div key={cardFlash.n} className={`card-flash ${cardFlash.dir}`} aria-hidden="true" onAnimationEnd={() => setCardFlash(null)} />}
+        <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} />
+      </div>
       <div className="row grade-row">
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
         <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>

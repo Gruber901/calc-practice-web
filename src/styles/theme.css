@@ -223,11 +223,19 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 @keyframes card-in-left { from { opacity: 0; transform: translateX(-28px); } }
 /* Sideways moves on the card are swipes (FlipCard), not page pans; up and down still scroll a tall card. */
 .flipcard, .flipcard .face { touch-action: pan-y; }
-/* Swipe glows: soft strips at the screen edge beside the card, faded in by FlipCard's useSwipe. They sit
-   over the card (which moves toward them) but let touches through. */
-.swipe-glow { position: fixed; width: 80px; opacity: 0; pointer-events: none; z-index: 5; border-radius: 40%; filter: blur(4px); }
-.swipe-glow.left { left: -12px; background: linear-gradient(to right, rgba(229, 72, 77, 0.6), rgba(229, 72, 77, 0)); }
-.swipe-glow.right { right: -12px; background: linear-gradient(to left, rgba(48, 164, 108, 0.6), rgba(48, 164, 108, 0)); }
+/* Swipe glows: straight strips at the screen edge beside the card (its height), drawn over it: a crisp
+   line at the edge fading inward. FlipCard's useSwipe sets their top, height and opacity. */
+.swipe-glow { position: fixed; width: 48px; opacity: 0; pointer-events: none; z-index: 5; }
+.swipe-glow.left { left: 0; background: linear-gradient(to right, rgba(229, 72, 77, 0.95) 0 4px, rgba(229, 72, 77, 0.4) 4px, rgba(229, 72, 77, 0)); }
+.swipe-glow.right { right: 0; background: linear-gradient(to left, rgba(48, 164, 108, 0.95) 0 4px, rgba(48, 164, 108, 0.4) 4px, rgba(48, 164, 108, 0)); }
+/* After a swipe, the empty card space flashes the grade's colour while the next card fades in over it. */
+.card-slot { flex: 1; min-height: 280px; display: flex; position: relative; }
+.card-slot .flipcard { position: relative; z-index: 1; }
+.card-flash { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; animation: card-flash 0.5s ease-out forwards; }
+.card-flash.right { background: rgba(48, 164, 108, 0.45); box-shadow: 0 0 24px rgba(48, 164, 108, 0.5); }
+.card-flash.left { background: rgba(229, 72, 77, 0.45); box-shadow: 0 0 24px rgba(229, 72, 77, 0.5); }
+@keyframes card-flash { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card-flash { animation-duration: 0.3s; } }
 @media (prefers-reduced-motion: reduce) { .flipcard { animation: none; } }
 .flipcard .inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1); transform-style: preserve-3d; }
 .flipcard.back .inner { transform: rotateY(180deg); }
