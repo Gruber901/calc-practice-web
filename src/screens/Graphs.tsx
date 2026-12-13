@@ -5,6 +5,7 @@ import { levelIncludes, levelLabel, store } from "../lib/content";
 import { currentLevel, useUserData } from "../lib/userData";
 import { VISIBLE_GRAPHS, graphById } from "../graphs/registry";
 import type { GraphProps } from "../graphs/GraphLayout";
+import ShareButton from "../components/ShareButton";
 
 const WIDGETS: Record<string, React.LazyExoticComponent<ComponentType<GraphProps>>> = {
   "derivative-definition": lazy(() => import("../graphs/DerivativeDefinition")),
@@ -39,6 +40,7 @@ export default function Graphs() {
         <h2>{entry.title}</h2>
         <div className="hint">{entry.hint}</div>
         {lessonOk && !from && <Link to={`/learn/${entry.lessonId}`}>Learn more: {store().titles.get(entry.lessonId)}</Link>}
+        <ShareButton route={`/graphs/${graphId}`} title={`${entry.title} · Calculus Practice`} text="An interactive calculus graph" />
       </>
     );
     return (

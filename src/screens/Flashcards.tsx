@@ -1,12 +1,14 @@
 // Flashcards: decks, flip, grade, back, shortcuts.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import DeckPicker from "../components/DeckPicker";
 import FlipCard from "../components/FlipCard";
 import { NON_CARD_SOURCES, type Topic, levelIncludes, store } from "../lib/content";
 import { isUserCard } from "../lib/userCards";
 import { currentLevel, markProgress, update, useUserData } from "../lib/userData";
 import { topicPath } from "./Learn";
+import ShareButton from "../components/ShareButton";
+import { flashcardsRoute } from "../lib/share";
 
 const CUSTOM = "custom";
 const ALL = "all";
@@ -31,7 +33,13 @@ const shuffled = <T,>(xs: T[]) => {
   }
   return a;
 };
-const newSession = (topics: Topic[]): Session => ({ topics, queue: shuffled(topics), missed: new Set(), history: [] });
+/** A shuffled session; `firstId` (a shared link's card), if it's in the deck, is dealt first. */
+const newSession = (topics: Topic[], firstId: string | null = null): Session => {
+  const queue = shuffled(topics);
+  const i = firstId ? queue.findIndex((t) => t.id === firstId) : -1;
+  if (i > 0) queue.unshift(...queue.splice(i, 1));
+  return { topics, queue, missed: new Set(), history: [] };
+};
 
 export default function Flashcards() {
   const user = useUserData();
@@ -40,7 +48,18 @@ export default function Flashcards() {
   const builtin = useMemo(() => store().topics.filter((t) => !NON_CARD_SOURCES.has(t.source ?? "")), []);
   const allTopics = useMemo(() => [...builtin, ...user.userCards], [builtin, user.userCards]);
   const inLevel = useMemo(() => allTopics.filter((t) => isUserCard(t) || levelIncludes(level, t.level ?? "calc1")), [allTopics, level]);
-  const [deck, setDeck] = useState(ALL);
+  // A shared link (#/flashcards?deck=series&card=…) picks the deck and deals that card first.
+  // Read once, then dropped from the address so it doesn't stick to later shares.
+  const [params, setParams] = useSearchParams();
+  const [deck, setDeck] = useState(() => {
+    const d = params.get("deck");
+    return d && DECKS.some(([, key]) => key === d && key !== CUSTOM) ? d : ALL;
+  });
+  // Kept until the user grades or restarts, so choosing a level on first visit still deals it first.
+  const pinned = useRef(params.get("card"));
+  useEffect(() => {
+    if (params.has("deck") || params.has("card")) setParams({}, { replace: true });
+  }, [params, setParams]);
   const [picker, setPicker] = useState<null | { previous: string }>(null);
 
   const enabled = (key: string) => key === ALL || key === CUSTOM || inLevel.some((t) => t.category === key);
@@ -56,12 +75,12 @@ export default function Flashcards() {
 
   // A new session whenever the deck's cards change (deck, level, Custom picks, own cards).
   const deckKey = deckCards.map((t) => `${t.id}:${t.name}:${t.formula}:${t.explanation}`).join("|");
-  const [session, setSession] = useState<Session>(() => newSession(deckCards));
+  const [session, setSession] = useState<Session>(() => newSession(deckCards, pinned.current));
   const lastKey = useRef(deckKey);
   useEffect(() => {
     if (lastKey.current !== deckKey) {
       lastKey.current = deckKey;
-      setSession(newSession(deckCards));
+      setSession(newSession(deckCards, pinned.current));
       setBack(false);
       setDeal((d) => d + 1);
       setRevealed(false);
@@ -85,6 +104,7 @@ export default function Flashcards() {
 
   const grade = useCallback((result: "incorrect" | "almost" | "correct") => {
     if (!session.queue.length || !revealed) return;
+    pinned.current = null;
     const [first, ...rest] = session.queue;
     if (result === "correct") markProgress("cards", [first.id]);
     const missed = new Set(session.missed);
@@ -108,6 +128,7 @@ export default function Flashcards() {
   }, [session]);
 
   const restart = () => {
+    pinned.current = null;
     setSession(newSession(session.topics));
     setBack(false);
     setDeal((d) => d + 1);
@@ -156,6 +177,11 @@ export default function Flashcards() {
       <div className="row">
         <span>Mastered {total - session.queue.length} / {total}</span>
         <span className="grow" />
+        <ShareButton
+          route={flashcardsRoute(activeDeck === ALL || activeDeck === CUSTOM ? null : activeDeck, card && !isUserCard(card) ? card.id : null)}
+          title={card && !isUserCard(card) ? `${card.name} · Calculus Practice flashcards` : "Calculus Practice flashcards"}
+          text="Study calculus flashcards"
+        />
         <button onClick={restart}>Restart</button>
       </div>
       <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} />

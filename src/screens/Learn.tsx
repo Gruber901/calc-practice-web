@@ -9,6 +9,7 @@ import { currentLevel, markProgress, update, useUserData } from "../lib/userData
 import { VISIBLE_GRAPHS, graphById } from "../graphs/registry";
 import { anotherExamplePrompt } from "../lib/askAI";
 import { AskAIButton } from "../components/AskAIDialog";
+import ShareButton from "../components/ShareButton";
 
 function nodeLevels(node: OutlineNode): Set<string> {
   const leaves = node.children ? [...iterLeaves(node.children)] : [node];
@@ -143,7 +144,10 @@ function LessonPage({ lessonId }: { lessonId: string }) {
   if (recap < 0) recap = lesson.blocks.length;
   return (
     <div className="page">
-      <h1>{content.titles.get(lessonId) ?? ""}</h1>
+      <div className="title-row">
+        <h1>{content.titles.get(lessonId) ?? ""}</h1>
+        <ShareButton route={`/learn/${lessonId}`} title={`${content.titles.get(lessonId) ?? "Lesson"} · Calculus Practice`} text="A calculus lesson with practice questions" />
+      </div>
       {graphs.length > 0 && <GraphLinks prefix="See it: " ids={graphs} lessonId={lessonId} tour="see-it" />}
       {lesson.blocks.map((b, i) => [i === recap && askAI, block(b, i)])}
       {recap === lesson.blocks.length && askAI}
