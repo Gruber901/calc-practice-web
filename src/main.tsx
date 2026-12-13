@@ -5,6 +5,7 @@ import "katex/dist/katex.min.css";
 import "./styles/theme.css";
 import App from "./App";
 import { startSync } from "./lib/sync";
+import "./lib/install"; // listen for the browser's install offer from the start
 
 startSync();
 

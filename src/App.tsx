@@ -9,6 +9,7 @@ import AccountButton from "./components/Account";
 import LevelDialog from "./components/LevelDialog";
 import AboutDialog from "./components/AboutDialog";
 import Tour from "./components/Tour";
+import UpdatePrompt from "./components/UpdatePrompt";
 import { startTour, useTourActive } from "./lib/tour";
 import { retryFeedbackOutbox } from "./lib/feedback";
 import { update, useUserData } from "./lib/userData";
@@ -80,6 +81,7 @@ export default function App() {
         </div>
       )}
       {touring && <Tour />}
+      <UpdatePrompt />
     </>
   );
 }

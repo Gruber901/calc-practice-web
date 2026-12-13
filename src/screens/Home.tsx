@@ -1,5 +1,6 @@
 // Home: level switch, Continue, weak topics, section cards, progress.
 import ProgressTracker from "../components/ProgressTracker";
+import InstallApp from "../components/InstallApp";
 import { startTour } from "../lib/tour";
 import { Link, useNavigate } from "react-router-dom";
 import { type LevelSetting, LEVEL_LABELS, store } from "../lib/content";
@@ -36,6 +37,7 @@ export default function Home() {
         ))}
         </span>
         <span className="grow" />
+        <InstallApp />
         <button onClick={startTour}>Take a tour</button>
       </div>
       <button className="primary continue" data-tour="continue" onClick={() => navigate(`/learn/${lessonId}`)}>

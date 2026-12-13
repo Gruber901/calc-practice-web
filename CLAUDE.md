@@ -11,6 +11,7 @@ This repo is the only place the app is developed. It began as a port of an older
 - `npm run dev`: dev server on http://localhost:5173 (`.claude/launch.json` entry `web`, so use preview_start `web`)
 - `npm test`: Vitest (`tests/`): every math string in the content renders in KaTeX, level rules, guest→account sync merge
 - `npm run typecheck`, `npm run build` (typecheck + production build into `dist/`)
+- The service worker only exists in a build: to test offline or the update prompt, `npm run build`, then preview_start `preview` (http://localhost:4173). After a page has been opened once it keeps working with the server stopped.
 
 ## Content is edited here
 - `src/content/topics/*.json` (flashcard topics) and `src/content/lessons/*.json` + `outline.json` (lessons) are the source of truth: edit them directly. `npm test` checks that every math string renders in KaTeX.
@@ -29,6 +30,7 @@ This repo is the only place the app is developed. It began as a port of an older
 - `src/graphs/`: `registry.ts` (`GRAPHS`, `hidden` entries stay out of the gallery) and one component per graph, built on `Plot.tsx`/`GraphLayout.tsx`. `lessonId` must match an outline lesson.
 - Tour: `lib/tour.ts` (active flag) + `components/Tour.tsx` (steps target elements with a `data-tour` attribute). While it runs, screens must not save anything.
 - `src/lib/analytics.ts`: GoatCounter page counts, deployed site only (nothing from localhost or dev). `src/lib/feedback.ts`: Google Forms feedback with a localStorage outbox; Type/Where values must match the form's options exactly.
+- Installable app (PWA): `vite-plugin-pwa` in `vite.config.ts` (manifest + Workbox service worker). The app is precached; Plotly (`Plot-*.js`), lesson figures and thumbnails are cached when first opened. `components/UpdatePrompt.tsx` registers it and asks before reloading into a new deploy; `lib/install.ts` + `components/InstallApp.tsx` give Home's Install app button (iOS gets instructions). App icons come from `public/icon.png` via `scripts/app-icons.py`; the link-preview picture is `scripts/og-image.py`. Keep `public/google*.html` (Search Console verification).
 - Styles: `src/styles/theme.css`.
 
 ## Notes
