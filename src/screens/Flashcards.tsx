@@ -96,13 +96,16 @@ export default function Flashcards() {
   const [solidIn, setSolidIn] = useState(false); // after a swipe the next card comes in opaque, over the colour flash
   const card = session.queue[0];
 
+  // Correct/Incorrect from a button or key: the card flies off that way first, as a swipe does.
+  const [flyTo, setFlyTo] = useState<SwipeDirection | null>(null);
+
   const flip = useCallback(() => {
-    if (!session.queue.length) return;
+    if (!session.queue.length || flyTo) return;
     setBack((b) => {
       if (!b) setRevealed(true); // seen the answer: grading allowed from now on
       return !b;
     });
-  }, [session.queue.length]);
+  }, [session.queue.length, flyTo]);
 
   const grade = useCallback((result: "incorrect" | "almost" | "correct") => {
     if (!session.queue.length || !revealed) return;
@@ -124,22 +127,29 @@ export default function Flashcards() {
 
   const goBack = useCallback(() => {
     const prev = session.history.at(-1);
-    if (!prev) return;
+    if (!prev || flyTo) return;
     setSession({ ...session, queue: prev.queue, missed: prev.missed, history: session.history.slice(0, -1) });
     setBack(false);
     setDeal((d) => d + 1);
     setEnterFrom("left");
     setSolidIn(false);
     setRevealed(false);
-  }, [session]);
+  }, [session, flyTo]);
 
   // Touch: swipe right = Correct, left = Incorrect, once the answer has been seen.
   const [cardFlash, setCardFlash] = useState<{ dir: SwipeDirection; n: number } | null>(null);
   const swipe = (dir: SwipeDirection) => {
+    setFlyTo(null);
     setCardFlash({ dir, n: Date.now() }); // the empty card space flashes the grade's colour
     grade(dir === "right" ? "correct" : "incorrect");
     setSolidIn(true);
   };
+  /** Grading from a button or key: Correct and Incorrect fly the card off with the swipe's colours, Almost doesn't. */
+  const gradeOut = useCallback((result: "incorrect" | "almost" | "correct") => {
+    if (!revealed || !session.queue.length || flyTo) return;
+    if (result === "almost") grade(result);
+    else setFlyTo(result === "correct" ? "right" : "left");
+  }, [grade, revealed, session.queue.length, flyTo]);
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef(0);
   const swipeBlocked = () => {
@@ -166,18 +176,18 @@ export default function Flashcards() {
       if ((e.key === " " || e.key === "Enter") && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) && e.target.matches(":focus-visible")) return;
       if (e.key === " ") { e.preventDefault(); flip(); }
       else if (e.key === "ArrowLeft") goBack();
-      else if (e.key === "1") grade("incorrect");
-      else if (e.key === "2") grade("almost");
-      else if (e.key === "3") grade("correct");
+      else if (e.key === "1") gradeOut("incorrect");
+      else if (e.key === "2") gradeOut("almost");
+      else if (e.key === "3") gradeOut("correct");
       else if (e.key === "ArrowRight" || e.key === "Enter") {
         e.preventDefault();
-        if (revealed) grade("correct");
+        if (revealed) gradeOut("correct");
         else flip();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [flip, grade, goBack, revealed, picker]);
+  }, [flip, gradeOut, goBack, revealed, picker]);
 
   const chooseDeck = (key: string) => {
     if (key === CUSTOM && user.customDeck === null) setPicker({ previous: activeDeck });
@@ -212,13 +222,13 @@ export default function Flashcards() {
       </div>
       <div className="card-slot">
         {cardFlash && <div key={cardFlash.n} className={`card-flash ${cardFlash.dir}`} aria-hidden="true" onAnimationEnd={() => setCardFlash(null)} />}
-        <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} solidEnter={solidIn} />
+        <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} swipeReady={revealed && !!card} onSwipeBlocked={swipeBlocked} enterFrom={enterFrom} solidEnter={solidIn} flyTo={flyTo} />
       </div>
       <div className="row grade-row">
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
-        <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>
-        <button className="grade almost" disabled={!revealed} onClick={() => grade("almost")}>Almost</button>
-        <button className="grade correct" disabled={!revealed} onClick={() => grade("correct")}>Correct</button>
+        <button className="grade incorrect" disabled={!revealed} onClick={() => gradeOut("incorrect")}>Incorrect</button>
+        <button className="grade almost" disabled={!revealed} onClick={() => gradeOut("almost")}>Almost</button>
+        <button className="grade correct" disabled={!revealed} onClick={() => gradeOut("correct")}>Correct</button>
         <button className="grade" disabled={!card || isUserCard(card)} onClick={() => navigate(topicPath(card.id))}>Info</button>
       </div>
       <div className={`hint touch-hint ${notice ? "notice" : ""}`} aria-live="polite">{notice || "Tap to flip · Swipe → Correct, ← Incorrect"}</div>
