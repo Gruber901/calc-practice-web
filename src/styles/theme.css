@@ -268,6 +268,23 @@ button.ask-ai:hover:not(:disabled) { background: var(--accent); color: var(--on-
 .verdict { font-size: 16px; font-weight: 600; padding: 2px 10px; border-radius: 10px; }
 .verdict.right { color: #1d6b45; background: var(--right-bg); }
 .verdict.wrong { color: #a32d2d; background: var(--wrong-bg); }
+
+/* --- typed answers (MathLive) and worked steps --- */
+.math-answer math-field {
+  display: block; width: 100%; font-size: 24px; padding: 6px 10px;
+  border: 1px solid var(--card-border); border-radius: 6px; background: var(--card); color: var(--card-ink);
+  --caret-color: var(--figure-ray); --selection-background-color: #cfe3ff; --contains-highlight-background-color: #eef4ff;
+}
+.math-answer math-field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.math-answer.locked math-field { background: var(--paper); }
+.math-answer math-field::part(menu-toggle) { display: none; }
+.typed-answer { gap: 10px; font-size: 18px; }
+.typed-answer .katex { font-size: 1.15em; }
+.steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 10px; }
+.steps .step-topic { margin-left: 8px; font-size: 15px; white-space: nowrap; }
+.steps .step-math { overflow-x: auto; overflow-y: hidden; }
+.steps .step-math .katex-display { margin: 4px 0; text-align: left; }
+.steps .step-math .katex-display > .katex { text-align: left; }
 .page progress { appearance: none; height: 16px; border: 1px solid var(--paper-rule); border-radius: 6px; background: var(--card); overflow: hidden; }
 .page progress::-webkit-progress-bar { background: var(--card); }
 .page progress::-webkit-progress-value { background: var(--correct); border-radius: 5px; }

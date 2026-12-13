@@ -1,7 +1,9 @@
 # Plan B: Exam-style practice, size L
 
 ## Context
-Part of the Calculus Practice growth roadmap. Step 1 (findable and shareable) is shipped. The user chose plans B (exam-style practice), C (content) and D (polish). Each plan can be built, tested and shipped on its own. Recommended order: D, then C (can run in parallel with D), then B. Nothing here is implemented yet.
+Part of the Calculus Practice growth roadmap. Step 1 (findable and shareable) is shipped. The user chose plans B (exam-style practice), C (content) and D (polish). Each plan can be built, tested and shipped on its own. Recommended order: D, then C (can run in parallel with D), then B.
+
+**Status: B1–B3 implemented** (ahead of D, on the current layout). Differences from the plan: `@cortex-js/compute-engine` is pinned to 0.30.2 (the current release is over 5 MB minified), and the generator tests check answers by numeric differentiation and integration instead of the engine's own `D`, which is unreliable in 0.30. "Check answers: As I go / At the end" in the setup is the practice mode. Techniques gets an integration-by-parts generator.
 
 Follow `CLAUDE.md`: the content JSON in `src/content/` is the source of truth, `npm test` checks that every math string renders in KaTeX, screens must not save anything while the tour runs, and each file keeps its existing line endings.
 

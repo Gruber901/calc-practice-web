@@ -59,7 +59,10 @@ export interface Remote {
   push(change: Partial<UserData>, data: UserData): void;
 }
 
-const correctIds = (entries: QuizEntry[]) => entries.flatMap((q) => q.results.filter((r) => r.correct).map((r) => r.question_id));
+// Generated problems ("gen:…") aren't in the progress totals and would grow the list forever;
+// their results still go into quizHistory, where weak topics learn from them.
+const correctIds = (entries: QuizEntry[]) =>
+  entries.flatMap((q) => q.results.filter((r) => r.correct && !r.question_id.startsWith("gen:")).map((r) => r.question_id));
 const union = (a: string[], b: Iterable<string>) => [...new Set([...a, ...b])];
 
 /** Missing fields filled in; the quiz list starts from past quizzes' correct answers. */
