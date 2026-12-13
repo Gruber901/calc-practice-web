@@ -44,15 +44,73 @@ function useFitWidth(root: RefObject<HTMLElement | null>, key: unknown) {
   }, [root, key]);
 }
 
-export default function FlipCard({ card, back, onFlip }: { card: CardFace; back: boolean; onFlip: () => void }) {
+export type SwipeDirection = "left" | "right";
+
+/** How far a finger must move sideways, in px, for a swipe. */
+const SWIPE_MIN = 50;
+
+/** Sideways swipes on a touch screen. The card follows the finger and springs back when the swipe is
+ *  too short or `onSwipe` returns false. Vertical moves are left to the page (scrolling a tall card), as
+ *  are swipes that start on a formula wide enough to scroll sideways. Mouse input is unaffected. */
+function useSwipe(root: RefObject<HTMLElement | null>, onSwipe?: (dir: SwipeDirection) => boolean) {
+  const drag = useRef<{ x: number; y: number; dx: number; sideways: boolean | null } | null>(null);
+  const lastSwipe = useRef(0);
+  const place = (dx: number, animate: boolean) => {
+    const el = root.current;
+    if (!el) return;
+    el.style.transition = animate ? "transform 0.2s ease-out" : "none";
+    el.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 40}deg)` : "";
+  };
+  if (!onSwipe) return {};
+  const end = (e: React.TouchEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.sideways) return;
+    lastSwipe.current = Date.now();
+    const done = e.type === "touchend" && Math.abs(d.dx) >= SWIPE_MIN && onSwipe(d.dx < 0 ? "left" : "right");
+    if (!done) place(0, true); // a new card remounts when it's done
+  };
+  return {
+    onTouchStart: (e: React.TouchEvent) => {
+      if (e.touches.length !== 1) { drag.current = null; return; }
+      const wide = (e.target as Element).closest?.(".big-math");
+      if (wide && wide.scrollWidth > wide.clientWidth + 2) return;
+      drag.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, sideways: null };
+    },
+    onTouchMove: (e: React.TouchEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const dx = e.touches[0].clientX - d.x, dy = e.touches[0].clientY - d.y;
+      if (d.sideways === null && Math.max(Math.abs(dx), Math.abs(dy)) > 10) d.sideways = Math.abs(dx) > Math.abs(dy);
+      if (!d.sideways) return;
+      d.dx = dx;
+      place(dx, false);
+    },
+    onTouchEnd: end,
+    onTouchCancel: end,
+    /** True right after a swipe, so the tap that ends it doesn't also flip the card. */
+    justSwiped: () => Date.now() - lastSwipe.current < 400,
+  };
+}
+
+export default function FlipCard({ card, back, onFlip, onSwipe, enterFrom = "right" }: {
+  card: CardFace;
+  back: boolean;
+  onFlip: () => void;
+  /** Touch swipes: left for the next card, right for the previous one. Return false if nothing happened. */
+  onSwipe?: (dir: SwipeDirection) => boolean;
+  enterFrom?: SwipeDirection; // the side a newly dealt card slides in from
+}) {
   const latex = Array.isArray(card.latex) ? card.latex : card.latex ? [card.latex] : [];
   const root = useRef<HTMLDivElement>(null);
   useFitWidth(root, card);
+  const { justSwiped, ...touch } = useSwipe(root, onSwipe);
   return (
     <div
       ref={root}
-      className={`flipcard ${back ? "back" : ""}`}
-      onClick={onFlip}
+      className={`flipcard ${back ? "back" : ""} ${enterFrom === "left" ? "from-left" : ""}`}
+      onClick={() => { if (!justSwiped?.()) onFlip(); }}
+      {...touch}
       onKeyDown={(e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();

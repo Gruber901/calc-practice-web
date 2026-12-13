@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DeckPicker from "../components/DeckPicker";
-import FlipCard from "../components/FlipCard";
+import FlipCard, { type SwipeDirection } from "../components/FlipCard";
 import { NON_CARD_SOURCES, type Topic, levelIncludes, store } from "../lib/content";
 import { isUserCard } from "../lib/userCards";
 import { currentLevel, markProgress, update, useUserData } from "../lib/userData";
@@ -92,6 +92,7 @@ export default function Flashcards() {
   // Bumped whenever a different card is dealt: the FlipCard remounts on its front instead of
   // rotating back from the answer side (which showed the next card's answer mid-turn).
   const [deal, setDeal] = useState(0);
+  const [enterFrom, setEnterFrom] = useState<SwipeDirection>("right"); // Back slides the card in from the left
   const card = session.queue[0];
 
   const flip = useCallback(() => {
@@ -115,8 +116,22 @@ export default function Flashcards() {
     setSession({ ...session, queue, missed, history: [...session.history, { queue: session.queue, missed: session.missed }] });
     setBack(false);
     setDeal((d) => d + 1);
+    setEnterFrom("right");
     setRevealed(false);
   }, [session, revealed]);
+
+  /** Next card without grading (a swipe): this one goes to the end of the deck and comes back later. */
+  const skip = useCallback(() => {
+    if (!session.queue.length) return false;
+    pinned.current = null;
+    const [first, ...rest] = session.queue;
+    setSession({ ...session, queue: [...rest, first], history: [...session.history, { queue: session.queue, missed: session.missed }] });
+    setBack(false);
+    setDeal((d) => d + 1);
+    setEnterFrom("right");
+    setRevealed(false);
+    return true;
+  }, [session]);
 
   const goBack = useCallback(() => {
     const prev = session.history.at(-1);
@@ -124,14 +139,23 @@ export default function Flashcards() {
     setSession({ ...session, queue: prev.queue, missed: prev.missed, history: session.history.slice(0, -1) });
     setBack(false);
     setDeal((d) => d + 1);
+    setEnterFrom("left");
     setRevealed(false);
   }, [session]);
+
+  const swipe = (dir: SwipeDirection) => {
+    if (dir === "left") return skip();
+    if (!session.history.length) return false;
+    goBack();
+    return true;
+  };
 
   const restart = () => {
     pinned.current = null;
     setSession(newSession(session.topics));
     setBack(false);
     setDeal((d) => d + 1);
+    setEnterFrom("right");
     setRevealed(false);
   };
 
@@ -186,7 +210,7 @@ export default function Flashcards() {
         />
         <button onClick={restart}>Restart</button>
       </div>
-      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} />
+      <FlipCard key={deal} card={face} back={back && !!card} onFlip={flip} onSwipe={swipe} enterFrom={enterFrom} />
       <div className="row grade-row">
         <button className="grade" disabled={!session.history.length} onClick={goBack}>Back</button>
         <button className="grade incorrect" disabled={!revealed} onClick={() => grade("incorrect")}>Incorrect</button>
@@ -194,6 +218,7 @@ export default function Flashcards() {
         <button className="grade correct" disabled={!revealed} onClick={() => grade("correct")}>Correct</button>
         <button className="grade" disabled={!card || isUserCard(card)} onClick={() => navigate(topicPath(card.id))}>Info</button>
       </div>
+      <div className="hint touch-hint">Tap to flip · Swipe for the next or previous card</div>
       <div className="hint shortcut-hint" style={{ textAlign: "center" }}>Space: flip    1: Incorrect    2: Almost    3 or →: Correct    ←: Back</div>
       {picker && (
         <DeckPicker
