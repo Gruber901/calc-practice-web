@@ -88,12 +88,12 @@ export default function CardEditor({ card, initial, showBack = false, onSave, on
         <h2 id="editor-heading">{card ? "Edit your card" : "New card"}</h2>
         <label data-tour="editor-write">
           <b>Front</b> <span className="hint">The question, or the name of the rule.</span>
-          <input ref={refs.front} type="text" style={{ width: "100%" }} placeholder="e.g. Derivative of sinh x"
+          <input ref={refs.front} type="text" maxLength={300} style={{ width: "100%" }} placeholder="e.g. Derivative of sinh x"
             value={front} onChange={(e) => setFront(e.target.value)} onFocus={() => focusField("front")} />
         </label>
         <label data-tour="editor-write">
           <b>Back: answer</b> <span className="hint">What you want to remember. Shown big.</span>
-          <input ref={refs.answer} type="text" style={{ width: "100%" }} placeholder="e.g. cosh x"
+          <input ref={refs.answer} type="text" maxLength={2000} style={{ width: "100%" }} placeholder="e.g. cosh x"
             value={answer} onChange={(e) => setAnswer(e.target.value)} onFocus={() => focusField("answer")} />
         </label>
         <div className="symbols" data-tour="editor-write">
@@ -118,7 +118,7 @@ export default function CardEditor({ card, initial, showBack = false, onSave, on
         {mathError && <div className="math-error">This equation can't be drawn yet: {mathError}</div>}
         <label>
           <b>Back: note (optional)</b> <span className="hint">Shown smaller, under the answer.</span>
-          <textarea ref={refs.note} rows={3} style={{ width: "100%" }} placeholder="When to use it, a hint, an example…"
+          <textarea ref={refs.note} rows={3} maxLength={3000} style={{ width: "100%" }} placeholder="When to use it, a hint, an example…"
             value={note} onChange={(e) => setNote(e.target.value)} onFocus={() => focusField("note")} />
         </label>
         <div className="row">

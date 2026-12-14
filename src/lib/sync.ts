@@ -6,7 +6,7 @@
 import type { Session } from "@supabase/supabase-js";
 import type { Topic } from "./content";
 import { supabase } from "./supabase";
-import { EMPTY, HISTORY_CAP, cleanProgress, getUserData, replaceAll, setRemote, type QuizEntry, type UserData } from "./userData";
+import { EMPTY, HISTORY_CAP, cleanProgress, cleanQuizEntry, isCard, getUserData, replaceAll, setRemote, type QuizEntry, type UserData } from "./userData";
 
 const OWNER_KEY = "calc-practice/owner"; // which account the local data already belongs to
 
@@ -79,8 +79,9 @@ async function pull(userId: string): Promise<Remote3> {
       progress: row.progress ?? undefined,
       updatedAt: row.updated_at,
     },
-    cards: (cards.data ?? []).map((r) => r.card as Topic),
-    quizzes: (quizzes.data ?? []).map((r) => r.entry as QuizEntry),
+    // Rows anyone could have written through the API: keep only well-formed ones.
+    cards: (cards.data ?? []).map((r) => r.card).filter(isCard),
+    quizzes: (quizzes.data ?? []).map((r) => cleanQuizEntry(r.entry)).filter((q): q is QuizEntry => q !== null),
   };
 }
 

@@ -65,9 +65,34 @@ const correctIds = (entries: QuizEntry[]) =>
   entries.flatMap((q) => q.results.filter((r) => r.correct && !r.question_id.startsWith("gen:")).map((r) => r.question_id));
 const union = (a: string[], b: Iterable<string>) => [...new Set([...a, ...b])];
 
+// Saved data comes from localStorage and, when signed in, from the account, where anyone can
+// write their own rows through the API. So only well-formed values are kept: a bad one is
+// dropped instead of breaking the screens that read it.
+const isStr = (v: unknown): v is string => typeof v === "string";
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter(isStr) : []);
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** A user card with the fields the app draws, each of the right type. */
+export function isCard(c: unknown): c is Topic {
+  if (!isObj(c) || !isStr(c.id) || !isStr(c.name)) return false;
+  for (const k of ["name_latex", "category", "formula", "explanation", "video", "source"])
+    if (c[k] !== undefined && !isStr(c[k])) return false;
+  if (c.latex !== undefined && !isStr(c.latex) && !(Array.isArray(c.latex) && c.latex.every(isStr))) return false;
+  return true;
+}
+
+/** A quiz history entry with its results well-formed (bad results are dropped). */
+export function cleanQuizEntry(q: unknown): QuizEntry | null {
+  if (!isObj(q) || !isStr(q.date) || !Array.isArray(q.results)) return null;
+  const results = q.results.filter((r): r is QuizResult =>
+    isObj(r) && isStr(r.question_id) && isStr(r.unit) && typeof r.correct === "boolean" && Array.isArray(r.topic_ids))
+    .map((r) => ({ ...r, topic_ids: strings(r.topic_ids) }));
+  return { ...q, units: strings(q.units), results, level: normalizeLevel(q.level) ?? "calc2" } as QuizEntry;
+}
+
 /** Missing fields filled in; the quiz list starts from past quizzes' correct answers. */
 export function cleanProgress(p: Partial<Progress> | null | undefined, history: QuizEntry[]): Progress {
-  const out: Progress = { quiz: p?.quiz ?? [], cards: p?.cards ?? [], lessonQs: p?.lessonQs ?? [], seeded: !!p?.seeded };
+  const out: Progress = { quiz: strings(p?.quiz), cards: strings(p?.cards), lessonQs: strings(p?.lessonQs), seeded: !!p?.seeded };
   if (!out.seeded) return { ...out, quiz: union(out.quiz, correctIds(history)), seeded: true };
   return out;
 }
@@ -76,7 +101,11 @@ export function cleanProgress(p: Partial<Progress> | null | undefined, history: 
 export function clean(d: Partial<UserData>): UserData {
   const out = { ...EMPTY, ...d };
   out.level = normalizeLevel(out.level);
-  out.quizHistory = (out.quizHistory ?? []).map((q) => ({ ...q, level: normalizeLevel(q.level) ?? "calc2" }));
+  out.customDeck = Array.isArray(out.customDeck) ? strings(out.customDeck) : null;
+  out.lastLesson = isStr(out.lastLesson) ? out.lastLesson : null;
+  out.tourSeen = out.tourSeen === true;
+  out.userCards = Array.isArray(out.userCards) ? out.userCards.filter(isCard) : [];
+  out.quizHistory = (Array.isArray(out.quizHistory) ? out.quizHistory : []).map(cleanQuizEntry).filter((q): q is QuizEntry => q !== null);
   out.progress = cleanProgress(d.progress, out.quizHistory);
   return out;
 }
