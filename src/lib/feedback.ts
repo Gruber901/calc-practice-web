@@ -87,15 +87,19 @@ async function post(prefillUrl: string, report: Report): Promise<boolean> {
 
 function readOutbox(key: string): Report[] {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "[]");
+    const list = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(list) ? list : [];
   } catch {
     return [];
   }
 }
 
+// Reports waiting offline: only the newest are kept, so the outbox can't fill localStorage.
+const OUTBOX_CAP = 20;
+
 async function sendVia(prefillUrl: string, outbox: string, report: Report): Promise<boolean> {
   const ok = await post(prefillUrl, report);
-  if (!ok) localStorage.setItem(outbox, JSON.stringify([...readOutbox(outbox), report]));
+  if (!ok) localStorage.setItem(outbox, JSON.stringify([...readOutbox(outbox), report].slice(-OUTBOX_CAP)));
   return ok;
 }
 

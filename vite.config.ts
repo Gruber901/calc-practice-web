@@ -2,12 +2,14 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { previewPages } from "./scripts/preview-pages";
+import { csp } from "./scripts/csp";
 
 // base "./" so the built site works from any folder, including a GitHub Pages project path.
 export default defineConfig({
   base: "./",
   plugins: [
     react(),
+    csp(), // Content-Security-Policy <meta> in the built index.html (scripts/csp.ts)
     previewPages(), // l/<lesson>/ and g/<graph>/ pages for link previews (before VitePWA, which lists them)
     // Installable app + offline. The service worker precaches the app itself (code, styles,
     // fonts, icons) and keeps big or optional files (Plotly, lesson figures, thumbnails) once
